@@ -292,7 +292,7 @@
       var items = real.slice(0, 12);
       el.innerHTML = '<div class="section-head"><h2>함께 구매해보세요</h2>' +
         '<a class="more" href="/products/' + encodeURIComponent(p.sku) + '">전체 보기 →</a></div>' +
-        '<ul class="zp-hgrid">' + items.map(function (o) {
+        '<ul class="zp-track">' + items.map(function (o) {
           return hcardLike(o);
         }).join('') + '</ul>';
       return;
@@ -304,7 +304,7 @@
       if (!items2.length) { el.style.display = 'none'; return; }
       el.innerHTML = '<div class="section-head"><h2>함께 구매해보세요</h2>' +
         '<a class="more" href="/category/' + esc(slug) + '">전체 보기 →</a></div>' +
-        '<ul class="zp-hgrid">' + items2.map(function (o) {
+        '<ul class="zp-track">' + items2.map(function (o) {
           return hcardLike({
             i: o.i, s: o.s, n: o.n, m: o.m, p: o.p, l: o.l, r: o.r, c: o.c, b: o.b, u: o.u, pr: o.pr, x: o.x
           });
