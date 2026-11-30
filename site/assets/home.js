@@ -48,7 +48,7 @@
     el.innerHTML = '<div class="zp-hero-main">' +
       tiles.map(function (t, i) {
         return '<a class="slide' + (i === 0 ? ' on' : '') + '" href="/deals" aria-label="' + esc(t.label || t.alt || '기획전') + '">' +
-          '<picture><source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
+          '<picture><source media="(max-width:760px)" srcset="' + esc(t.tl || t.pc) + '">' +
           '<img src="' + esc(t.pc) + '" alt="' + esc(t.label) + '"' + (i ? ' loading="lazy"' : '') + '></picture></a>';
       }).join('') +
       '<div class="zp-hero-ctrl">' +
@@ -125,7 +125,8 @@
     var cards = s.tiles.map(function (t) {
       return '<a class="zp-tile" href="/deals"><picture>' +
         '<source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
-        '<img src="' + esc(t.tl || t.pc) + '" alt="' + esc(t.label) + '" loading="lazy"></picture></a>';
+        '<img src="' + esc(t.tl || t.pc) + '" alt="' + esc(t.label) + '" loading="lazy"></picture>' +
+        '<span class="cap">' + esc(t.label) + '</span></a>';
     }).join('');
     return '<section class="zp-sec" data-sec="' + esc(s.key) + '">' + sectionHead(s.title, true) +
       '<div class="zp-track">' + cards + '</div></section>';

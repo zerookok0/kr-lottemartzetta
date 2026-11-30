@@ -1,0 +1,154 @@
+/* =============================================================================
+ *  手机端样式（390 / 375 / 414 全覆盖）—— 对齐原站实测：
+ *   顶部条 42（单条 + 展开箭头）· header 105（上行 56 + 搜索行 48，sticky）
+ *   hero 374×187（2:1）· 板块标题 16 + 粉色圆形箭头
+ *   商品卡：竖版（图上 / 评分 → 名称 → 促销 → 单位 → 价格 → 绿色按钮），**一行 2 张**
+ *   卡片图行：白卡 + 图 + 图下标题
+ *   底部固定促销弹窗（可关闭，24h 不再弹）
+ * ============================================================================= */
+@media (max-width: 760px) {
+  :root { --pad: 8px; --pad-h: 8px; --row-h: 56px; }
+
+  /* ---- 顶部条：只显示首项 + 展开箭头 ---- */
+  .zt-strip { display: block; height: 42px; background: #fff; }
+  .zt-strip ul { overflow: hidden; }
+  .zt-strip li:not(:first-child) { display: none; }
+  .zt-strip a { padding: 0 10px; font-size: 13px; gap: 6px; }
+  .zt-strip img { width: 18px; height: 18px; }
+  .zt-strip .strip-more {
+    width: 44px; height: 42px; display: flex;
+    background: none;
+  }
+  .zt-strip .strip-more::before {
+    content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft);
+    position: absolute;
+  }
+  .zt-strip .strip-more svg { position: relative; width: 12px; height: 12px; fill: var(--primary); }
+
+  /* ---- header：桌面版隐藏，手机版两行 sticky ---- */
+  .zt-header { display: none; }
+  .zt-header-m {
+    display: block; position: sticky; top: 0; z-index: 60; background: #fff;
+  }
+  .zt-header-m .m-top {
+    display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; position: relative;
+  }
+  .zt-header-m .m-top .zt-logo { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+  .zt-header-m .zt-logo svg { width: 116px; height: 42px; }
+  .zt-header-m .m-btn {
+    width: 40px; height: 40px; border-radius: var(--radius); display: inline-flex;
+    align-items: center; justify-content: center; flex: none;
+  }
+  .zt-header-m .m-btn svg { width: 22px; height: 22px; fill: var(--text); }
+  .zt-header-m .m-time { background: var(--primary); }
+  .zt-header-m .m-time svg { fill: #fff; }
+  .zt-header-m .m-cart {
+    margin-left: auto; height: 40px; min-width: 56px; padding: 0 12px; border-radius: var(--radius);
+    background: var(--action); color: #fff; font-size: var(--fs-14); font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .zt-header-m .m-search { display: flex; align-items: center; gap: 0; height: 48px; padding: 0 8px 8px; }
+  .zt-header-m .m-search form { position: relative; flex: 1; }
+  .zt-header-m .m-search input {
+    width: 100%; height: 40px; border: 0; border-radius: var(--radius); background: #f6f6f6;
+    padding: 0 48px 0 12px; font-size: var(--fs-16); outline: 0;
+  }
+  .zt-header-m .m-search .s-btn {
+    position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; border-radius: 6px;
+    background: var(--primary-soft); display: inline-flex; align-items: center; justify-content: center;
+  }
+  .zt-header-m .m-search .s-btn svg { width: 18px; height: 18px; fill: var(--primary); }
+
+  /* ---- 促销绿条 ---- */
+  .zt-promo {
+    height: 52px; justify-content: flex-start; padding: 0 12px; font-size: 13px; line-height: 18px;
+  }
+  .zt-promo a { padding-right: 56px; }
+  .zt-promo .close { right: 8px; width: 32px; height: 32px; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+
+  /* ---- 欢迎语 / 登录卡 ---- */
+  .zp-greet { padding: 16px 0 10px; }
+  .zp-greet h1 { font-size: var(--fs-20); line-height: 24px; padding: 0 4px; }
+  .zp-authcards { grid-template-columns: 1fr; gap: 8px; padding: 0 4px; margin-bottom: 12px; }
+  .zp-authcard { min-height: 78px; padding: 14px 16px; }
+  .zp-authcard b { font-size: var(--fs-16); }
+  .zp-authcard span { font-size: var(--fs-13); }
+
+  /* ---- hero：374×187（2:1）---- */
+  .zp-hero { margin: 0 8px; }
+  .zp-hero-main { aspect-ratio: 374 / 187; border-radius: var(--radius); }
+  .zp-hero-ctrl { bottom: 6px; gap: 12px; }
+  .zp-hero-ctrl svg { width: 18px; height: 18px; }
+  .zp-hero-dots button { width: 7px; height: 7px; }
+  .zp-hero-dots button.on { width: 7px; background: var(--primary); }
+
+  /* ---- 板块：标题 + 粉色圆箭头 ---- */
+  .zp-sec { margin-top: 22px; }
+  .zp-sec-head { padding: 0 12px; margin-bottom: 8px; }
+  .zp-sec-head h2 { font-size: var(--fs-16); line-height: 20px; }
+  .zp-sec-head .navs { display: flex; gap: 6px; }
+  .zp-sec-head .navs button {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--primary-soft);
+  }
+  .zp-sec-head .navs svg { width: 14px; height: 14px; fill: var(--primary); }
+
+  /* ---- 轨道：一行 2 张 ---- */
+  .zp-track {
+    grid-auto-columns: calc(50% - 6px); gap: 8px; padding: 0 12px;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* ---- 商品卡：竖版 ---- */
+  .zp-hcard {
+    flex-direction: column; gap: 0; width: auto; height: auto; padding: 10px;
+    border-radius: var(--radius);
+  }
+  .zp-hcard .img { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 6px; }
+  .zp-hcard .info { display: flex; flex-direction: column; width: 100%; height: auto; padding-top: 8px; }
+  .zp-hcard .rt { order: 1; margin: 0 0 4px; font-size: var(--fs-12); }
+  .zp-hcard .rt .st { font-size: 13px; letter-spacing: -0.5px; }
+  .zp-hcard .nm { order: 2; font-size: var(--fs-15); line-height: 21px; max-height: 42px; font-weight: 500; }
+  .zp-hcard .promo { order: 3; margin-top: 4px; font-size: var(--fs-13); line-height: 18px; white-space: normal; }
+  .zp-hcard .promo::before {
+    content: "SALE"; display: inline-block; margin-right: 4px; padding: 0 4px; height: 16px; line-height: 16px;
+    border-radius: 3px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px;
+  }
+  .zp-hcard .unit { order: 4; margin-top: 10px; font-size: var(--fs-13); }
+  .zp-hcard .price { order: 5; margin-top: 4px; font-size: var(--fs-20); line-height: 22px; }
+  .zp-hcard .buy { order: 6; margin-top: 10px; height: 36px; font-size: var(--fs-15); border-radius: var(--radius); }
+
+  /* ---- 卡片图行：白卡 + 图 + 图下标题 ---- */
+  .zp-tile {
+    width: auto; height: auto; background: #fff; border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .zp-tile img { width: 100%; aspect-ratio: 328 / 199; object-fit: cover; border-radius: 6px 6px 0 0; }
+  .zp-tile .cap {
+    position: static; color: var(--text); text-shadow: none; font-size: var(--fs-14); font-weight: 500;
+    padding: 8px 10px 10px; line-height: 20px;
+  }
+
+  /* ---- 宫格（grid / 전체 상품）：2 列 ---- */
+  .zp-hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px; }
+
+
+  /* ---- 移动底栏停用（原站用 sticky header，无底部 tab）---- */
+  .zt-mobile-bar { display: none !important; }
+  body { padding-bottom: 0; }
+
+  /* ---- 页脚 ---- */
+  .zt-footer { margin-top: 24px; }
+  .zt-footer .f-cols { padding: 16px 12px 8px; gap: 14px 12px; }
+  .zt-footer h3 { font-size: var(--fs-14); margin-bottom: 6px; }
+  .zt-footer li a { font-size: var(--fs-12); }
+  .zt-footer .f-legal { padding: 12px 12px 20px; }
+
+  /* ---- 其他页面适配 ---- */
+  .container { padding: 0 12px; }
+  .page-head h1 { font-size: var(--fs-18); }
+  .cat-hero { padding: 14px; }
+  .cat-hero h1 { font-size: var(--fs-18); }
+  .toolbar { gap: 8px; }
+  .toolbar .sorts { overflow-x: auto; scrollbar-width: none; }
+  .pager button, .pager a { min-width: 30px; height: 30px; }
+}

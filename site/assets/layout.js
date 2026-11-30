@@ -27,6 +27,42 @@
       '</ul><span class="strip-more" aria-hidden="true">' + ico('arrow_right') + '</span></div>';
   }
 
+  /* 手机版 header：上行（汉堡 / 居中 logo / 预约 / 购物车）+ 下行整宽搜索（sticky） */
+  function mobileHeaderHtml() {
+    return '' +
+    '<header class="zt-header-m" id="main-header-m">' +
+      '<div class="m-top">' +
+        '<button class="m-btn" type="button" data-open-drawer aria-label="메뉴">' + ico('menu') + '</button>' +
+        '<a class="zt-logo" href="/" aria-label="롯데마트 제타 홈"><svg class="zt-logo-svg" aria-hidden="true"><use href="/assets/icons.svg#logo"></use></svg></a>' +
+        '<span class="m-spacer"></span>' +
+        '<a class="m-btn m-time" href="/delivery" aria-label="배송시간 예약">' + ico('slot') + '</a>' +
+        '<a class="m-cart" href="/cart" aria-label="장바구니"><span data-cart-amount>0원</span></a>' +
+      '</div>' +
+      '<div class="m-search">' +
+        '<form action="/products/search" method="get" role="search">' +
+          '<label class="sr-only" for="qm">상품 검색</label>' +
+          '<input id="qm" name="q" type="search" autocomplete="off" placeholder="원하는 상품을 검색하세요" value="' + esc(ZP.qs ? ZP.qs('q') : '') + '">' +
+          '<button class="s-btn" type="submit" aria-label="검색">' + ico('search') + '</button>' +
+        '</form>' +
+      '</div>' +
+    '</header>';
+  }
+
+  /* 底部固定促销弹窗（原站首屏有，可关闭；关掉后 24h 不再出现） */
+  function popupHtml() {
+    return '' +
+    '<div class="zt-popup" data-popup aria-label="첫구매 혜택">' +
+      '<div class="p-card">' +
+        '<div class="p-txt">' +
+          '<span class="p-k">최대 25,000원 혜택</span>' +
+          '<b>첫구매<br><em>20%</em> 할인</b>' +
+          '<span class="p-d">롯데마트 제타에서 첫 장보기 하세요</span>' +
+        '</div>' +
+        '<a class="p-go" href="/deals">자세히 보기</a>' +
+        '<button class="p-close" type="button" data-popup-close aria-label="팝업 닫기">' + ico('close_default') + '</button>' +
+      '</div>' +
+    '</div>';
+  }
   function headerHtml() {
     return '' +
     '<header class="zt-header" id="main-header">' +
@@ -57,8 +93,12 @@
         '<li><a href="/delivery">정기주문</a></li>' +
         '<li><a href="/delivery">제타패스</a></li>' +
       '</ul></nav>' +
-    '</header>' +
-    '<div class="zt-promo" data-promo>' +
+    '</header>';
+  }
+
+  /* 促销绿条（放在两个 header 之后渲染，手机端才不会跑到 header 上面） */
+  function promoHtml() {
+    return '<div class="zt-promo" data-promo>' +
       '<a href="/deals">첫구매 20%, 최대 1만원 할인 <span style="opacity:.7">|</span> 구매 전 앱푸시 동의 시 L.POINT 1,000P 지급' +
         ico('arrow_up', 'chev') + '</a>' +
       '<button class="close" type="button" data-promo-close aria-label="배너 닫기">' + ico('close_default') + '</button>' +
@@ -169,6 +209,20 @@
     window.__openDrawer = open;
   }
 
+  function bindPopup() {
+    var el = document.querySelector('[data-popup]');
+    if (!el) return;
+    var off = 0;
+    try { off = Number(localStorage.getItem('zp_popup_off') || 0); } catch (e) {}
+    if (off && Date.now() - off < 864e5) return;
+    setTimeout(function () { el.classList.add('on'); }, 900);
+    var btn = el.querySelector('[data-popup-close]');
+    if (btn) btn.addEventListener('click', function () {
+      el.classList.remove('on');
+      try { localStorage.setItem('zp_popup_off', String(Date.now())); } catch (e) {}
+    });
+  }
+
   function bindPromo() {
     var bar = document.querySelector('[data-promo]');
     if (!bar) return;
@@ -191,7 +245,7 @@
       var menu = res[0] || {}, home = res[1] || {};
       window.__MENU__ = menu;
       var h = document.querySelector('[data-zp-header]');
-      if (h) h.outerHTML = stripHtml(home.quick) + headerHtml();
+      if (h) h.outerHTML = stripHtml(home.quick) + headerHtml() + mobileHeaderHtml() + promoHtml() + popupHtml();
       var d = document.querySelector('[data-zp-drawer]');
       if (d) d.outerHTML = drawerHtml(menu);
       var f = document.querySelector('[data-zp-footer]');
@@ -200,16 +254,18 @@
       if (m) m.outerHTML = mobileBarHtml(page);
       bindDrawer();
       bindPromo();
+      bindPopup();
       ZP.updateBadge && ZP.updateBadge();
       document.dispatchEvent(new CustomEvent('zp:layout-ready'));
     }).catch(function (e) {
       console.warn('[layout] menu.json 读取失败', e);
       var h = document.querySelector('[data-zp-header]');
-      if (h) h.outerHTML = stripHtml() + headerHtml();
+      if (h) h.outerHTML = stripHtml() + headerHtml() + mobileHeaderHtml() + promoHtml() + popupHtml();
       var f = document.querySelector('[data-zp-footer]');
       if (f) f.outerHTML = footerHtml();
       bindDrawer();
       bindPromo();
+      bindPopup();
     });
   }
 

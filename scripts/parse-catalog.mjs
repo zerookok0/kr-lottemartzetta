@@ -470,12 +470,13 @@ function buildHome(products, menu, catProducts) {
     return false;
   }
 
-  pushBannerRow();          /* hero 下面先来一行卡片图（与原站一致） */
+  /* 原站 hero 之后直接是商品行；卡片图行每隔 3 个商品行插一条 */
   let pcount = 0;
   while (ci < PRODUCT_SECTIONS.length) {
     pushProduct(); pcount++;
     if (pcount % 3 === 0) pushBannerRow();
   }
+  pushBannerRow();
 
   /* 底部「상품 목록」网格：真实商品 24 个（同样不重复） */
   const gridProducts = [];
