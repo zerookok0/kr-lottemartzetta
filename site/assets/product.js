@@ -211,37 +211,72 @@
     });
   }
 
-  /* ---------------- 评价 ---------------- */
-  function renderReviews(p) {
+  /* ---------------- 评价（优先原站真实评价） ---------------- */
+  function histToDist(hist, total) {
+    /* 原站 ratingHistogram 可能是 {1:n,…} 或 [{rating,count}]，统一成 5→1 */
+    var map = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    if (Array.isArray(hist)) {
+      hist.forEach(function (h) {
+        var k = Number(h.rating || h.star || h.score || h.key);
+        var v = Number(h.count || h.value || h.n || 0);
+        if (k >= 1 && k <= 5) map[k] += v;
+      });
+    } else if (hist && typeof hist === 'object') {
+      Object.keys(hist).forEach(function (k) {
+        var key = Number(String(k).replace(/[^0-9]/g, ''));
+        var v = Number(hist[k]) || 0;
+        if (key >= 1 && key <= 5) map[key] += v;
+      });
+    }
+    var sum = 0;
+    for (var i = 1; i <= 5; i++) sum += map[i];
+    if (!sum) return null;
+    return [5, 4, 3, 2, 1].map(function (s) { return { star: s, n: map[s] }; });
+  }
+
+  function renderReviews(p, real) {
     var el = document.querySelector('[data-reviews]');
     if (!el) return;
     var rv = reviewsFor(p);
-    var dist = distFor(rv.avg, rv.total);
+    var isReal = !!(real && real.reviews && real.reviews.length);
+    var avg = p.rating || rv.avg;
+    var total = (real && real.count) || p.rcount || rv.total;
+    var dist = (isReal && histToDist(real.histogram, total)) || distFor(avg, total);
+
+    var items = isReal ? real.reviews.map(function (r) {
+      return {
+        who: r.n || '구매자', star: r.r || 0, date: r.d || '',
+        txt: r.t || '', photo: r.img || '', help: r.h || 0, reply: '', verified: !!r.v
+      };
+    }) : rv.list;
+
     el.innerHTML = '<div class="section-head"><h2>상품 리뷰</h2><a class="more" href="#" data-write>리뷰 작성 →</a></div>' +
       '<div class="pdp-tabs" style="margin-top:0"><div class="panel" style="margin-top:0">' +
       '<div class="rv-head">' +
-        '<div class="rv-score"><div class="n">' + (rv.avg ? rv.avg.toFixed(1) : '0.0') + '</div>' +
-          '<div class="s">' + stars(rv.avg) + '</div>' +
-          '<div class="c">리뷰 ' + ZP.num(rv.total) + '개</div></div>' +
+        '<div class="rv-score"><div class="n">' + (avg ? Number(avg).toFixed(1) : '0.0') + '</div>' +
+          '<div class="s">' + stars(avg) + '</div>' +
+          '<div class="c">리뷰 ' + ZP.num(total) + '개</div></div>' +
         '<div class="rv-dist">' + dist.map(function (d) {
-          var pc = Math.round((d.n / (rv.total || 1)) * 100);
+          var pc = Math.round((d.n / (total || 1)) * 100);
           return '<div class="d"><span>★' + d.star + '</span><span class="bar"><i style="width:' + Math.min(100, pc) + '%"></i></span>' +
             '<span class="pc">' + pc + '%</span></div>';
         }).join('') + '</div>' +
       '</div>' +
       '<div class="rv-tools"><div style="font-size:13px;color:#767676">최신순 · 포토리뷰 ' +
-        rv.list.filter(function (r) { return r.photo; }).length + '개</div>' +
+        items.filter(function (r) { return r.photo; }).length + '개</div>' +
         '<div class="zp-tabs"><button class="on" type="button">최신순</button><button type="button">평점 높은순</button><button type="button">도움순</button></div></div>' +
-      rv.list.map(function (r) {
+      items.map(function (r) {
         return '<div class="rv-item"><div class="top"><span class="who">' + esc(r.who) + '</span>' +
           '<span style="color:#e42910">' + stars(r.star) + '</span>' +
           '<span>' + esc(r.date) + '</span>' + (r.verified ? '<span class="tag tag-gray">구매인증</span>' : '') + '</div>' +
           '<div class="txt">' + esc(r.txt) + '</div>' +
           (r.photo ? '<div class="photo"><img src="' + esc(r.photo) + '" alt="리뷰 사진" loading="lazy"></div>' : '') +
           (r.reply ? '<div class="owner"><b>판매자 답변</b> ' + esc(r.reply) + '</div>' : '') +
-          '<div class="help">도움돼요 ' + r.help + '</div></div>';
+          (r.help ? '<div class="help">도움돼요 ' + r.help + '</div>' : '') + '</div>';
       }).join('') +
-      '<div class="rv-note">※ 평점과 리뷰 수는 실제 집계값이며, 일부 리뷰 본문은 데모용으로 생성된 모의 데이터입니다.</div>' +
+      '<div class="rv-note">' + (isReal
+        ? '※ 실제 구매자 리뷰입니다. (원장 집계: 평점 ' + (avg ? Number(avg).toFixed(1) : '-') + ' · 리뷰 ' + ZP.num(total) + '건)'
+        : '※ 평점과 리뷰 수는 실제 집계값이며, 리뷰 본문은 데모용으로 생성된 모의 데이터입니다.') + '</div>' +
       '</div></div>';
     var w = el.querySelector('[data-write]');
     if (w) w.addEventListener('click', function (e) { e.preventDefault(); ZP.toast('리뷰 작성은 로그인 후 이용할 수 있습니다.'); });
@@ -249,24 +284,54 @@
 
   /* ---------------- 相关商品（3 列） ---------------- */
   var catSlugMap = null;
-  function renderRelated(p) {
+  function renderRelated(p, real) {
     var el = document.querySelector('[data-related]');
     if (!el) return;
+    /* ① 原站真实相关商品（/v5/products/related）② 同类目兜底 */
+    if (real && real.length) {
+      var items = real.slice(0, 12);
+      el.innerHTML = '<div class="section-head"><h2>함께 구매해보세요</h2>' +
+        '<a class="more" href="/products/' + encodeURIComponent(p.sku) + '">전체 보기 →</a></div>' +
+        '<ul class="zp-hgrid">' + items.map(function (o) {
+          return hcardLike(o);
+        }).join('') + '</ul>';
+      return;
+    }
     var slug = catSlugMap && (p.path || []).length ? catSlugMap[p.path[0]] : null;
     if (!slug) { el.style.display = 'none'; return; }
     ZP.load('/data/cat/' + encodeURIComponent(slug) + '.json').then(function (d) {
-      var items = (d.items || []).filter(function (x) { return x.i !== p.id; }).slice(0, 4);
-      if (!items.length) { el.style.display = 'none'; return; }
+      var items2 = (d.items || []).filter(function (x) { return x.i !== p.id; }).slice(0, 4);
+      if (!items2.length) { el.style.display = 'none'; return; }
       el.innerHTML = '<div class="section-head"><h2>함께 구매해보세요</h2>' +
         '<a class="more" href="/category/' + esc(slug) + '">전체 보기 →</a></div>' +
-        '<ul class="zp-grid">' + items.map(function (o) {
-          return ZP.cardHtml({
-            id: o.i, sku: o.s, name: o.n, img: o.m, price: o.p, list: o.l,
-            rating: o.r, rcount: o.c, brand: o.b, unit: o.u, promo: o.pr, isNew: !!o.x,
-            url: '/products/' + encodeURIComponent(o.s || o.i)
+        '<ul class="zp-hgrid">' + items2.map(function (o) {
+          return hcardLike({
+            i: o.i, s: o.s, n: o.n, m: o.m, p: o.p, l: o.l, r: o.r, c: o.c, b: o.b, u: o.u, pr: o.pr, x: o.x
           });
         }).join('') + '</ul>';
     }).catch(function () { el.style.display = 'none'; });
+  }
+
+  /* 相关商品卡片（与原站 328×210 横向卡同构） */
+  function hcardLike(o) {
+    var url = '/products/' + encodeURIComponent(o.s || o.i);
+    var stars2 = '';
+    if (o.r) {
+      var full = Math.round(o.r);
+      stars2 = '<span class="rt"><span class="st">' + '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full) +
+        '</span><span class="rc">(' + ZP.num(o.c) + ')</span></span>';
+    }
+    return '<li class="zp-hcard">' +
+      '<a class="img" href="' + esc(url) + '"><img src="' + esc(ZP.img(o.m, 300)) + '" alt="' + esc(o.n) + '" loading="lazy">' +
+      (o.x ? '<span class="b">신상품</span>' : '') + '</a>' +
+      '<div class="info">' +
+        '<a class="nm" href="' + esc(url) + '">' + esc(o.n) + '</a>' +
+        (o.pr ? '<div class="promo">' + esc(o.pr) + '</div>' : '') +
+        '<div class="unit">' + esc(o.u || '') + '</div>' +
+        '<div class="price">' + ZP.num(o.p) + '원</div>' +
+        (stars2 || '<span class="rt"><span class="rc">리뷰 없음</span></span>') +
+        '<button class="buy" type="button" data-hadd="' + esc(o.i) + '">장바구니 담기</button>' +
+      '</div></li>';
   }
 
   /* ---------------- md5（分片名） ---------------- */
@@ -347,7 +412,14 @@
       (menu.roots || []).forEach(function (r) { catSlugMap[r.name] = r.slug; });
     }).catch(function () {});
 
-    ZP.load('/data/d/' + shard + '.json').then(function (obj) {
+    /* 原站真实评价 / 相关商品（有就用真的，没有才用生成的兜底） */
+    var revP = ZP.load('/data/rev/' + shard + '.json').catch(function () { return {}; });
+    var relP = ZP.load('/data/rel/' + shard + '.json').catch(function () { return {}; });
+
+    Promise.all([ZP.load('/data/d/' + shard + '.json'), revP, relP]).then(function (res) {
+      var obj = res[0];
+      var realRev = (res[1] || {})[key] || null;
+      var realRel = (res[2] || {})[key] || null;
       var p = obj[key];
       if (!p) throw new Error('not found');
       P = p;
@@ -357,8 +429,8 @@
       renderInfo(p);
       renderRows(p);
       renderTabs(p);
-      renderReviews(p);
-      setTimeout(function () { renderRelated(p); }, 60);
+      renderReviews(p, realRev);
+      renderRelated(p, realRel);
       try { ZP.pixel && ZP.pixel.viewContent(p); } catch (e) {}
     }).catch(function (e) {
       console.error('[pdp] 加载失败', e);

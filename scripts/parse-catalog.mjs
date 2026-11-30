@@ -278,6 +278,40 @@ function main() {
   }
   for (const [sh, obj] of shards) writeJson(path.join(DATA, 'd', sh + '.json'), obj);
 
+  /* ---- 相关商品：把 fetch-pdp-extras 抓到的「sku 列表」补成「精简商品对象」（原地覆盖，幂等） ---- */
+  try {
+    const relDir = path.join(DATA, 'rel');
+    const rawRelDir = path.join(DATA, 'source', 'rel-raw');
+    const src = fs.existsSync(rawRelDir) ? rawRelDir : relDir;
+    if (fs.existsSync(src)) {
+      const bySkuMain = new Map();
+      const byPidMain = new Map();
+      for (const p of products) { if (p.sku) bySkuMain.set(p.sku, p); byPidMain.set(p.id, p); }
+      rmrf(relDir);
+      ensure(relDir);
+      let patched = 0;
+      for (const f of fs.readdirSync(src)) {
+        if (!f.endsWith('.json')) continue;
+        let obj;
+        try { obj = JSON.parse(fs.readFileSync(path.join(src, f), 'utf8')); } catch (e) { continue; }
+        const out = {};
+        for (const k of Object.keys(obj)) {
+          const v = obj[k];
+          if (!Array.isArray(v) || !v.length) continue;
+          /* 原始是 productId(UUID)；也兼容已经补全过的对象数组 */
+          const row = v.map((x) => {
+            if (x && typeof x === 'object') return x;
+            const p = byPidMain.get(String(x)) || bySkuMain.get(String(x));
+            return p ? compact(p) : null;
+          }).filter(Boolean);
+          if (row.length) out[k] = row;
+        }
+        if (Object.keys(out).length) { fs.writeFileSync(path.join(relDir, f), JSON.stringify(out), 'utf8'); patched++; }
+      }
+      console.log('[parse] 相关商品 → ' + patched + ' 个分片（来源 ' + (src === rawRelDir ? 'source/rel-raw' : 'rel') + '）');
+    }
+  } catch (e) { console.warn('[parse] rel 处理跳过：', e.message); }
+
   /* ---- 首页内容 ---- */
   const home = buildHome(products, menu, catProducts);
   writeJson(path.join(DATA, 'home.json'), home);
@@ -396,14 +430,15 @@ function buildHome(products, menu, catProducts) {
     for (const id of hit.ids) {
       const p = bySku.get(String(id)) || byPid.get(String(id));
       if (p && !used.has(p.id)) { used.add(p.id); out.push(p); }
-      if (out.length >= (n || 12)) break;
+      if (out.length >= (n || 40)) break;
     }
     return out.length ? out.map(compact) : null;
   }
 
   const used = new Set();
   function fill(filter, n, title) {
-    const real = title ? realItems(title, n) : null;
+    /* 原站板块有完整件数（14~53），这里按原站件数铺满一屏可横滑 */
+    const real = title ? realItems(title, 40) : null;
     if (real && real.length >= Math.min(6, n)) return real;
     const out = [];
     for (const p of products) {
@@ -487,7 +522,7 @@ function buildHome(products, menu, catProducts) {
   function pushProduct() {
     while (ci < PRODUCT_SECTIONS.length) {
       const s = PRODUCT_SECTIONS[ci++];
-      const items = fill(s.filter, s.n || 12, s.title);
+      const items = fill(s.filter, 40, s.title);
       if (!items.length) continue;
       sections.push({ key: s.key, title: s.title, type: s.type || 'products', items });
       return true;
