@@ -1,0 +1,18 @@
+# 默认：源码按 LF 入库
+* text=auto eol=lf
+
+# 契约包：必须与原样 zip 逐字节一致，禁止任何换行/编码转换
+public/bp/** -text -diff
+
+# 商品数据：抓取产物，禁止换行转换（保证与 parse 输出一致）
+data/** -text -diff
+
+# 二进制
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.svg -text

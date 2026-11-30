@@ -57,7 +57,7 @@
 ├─ raw/                   抓取原件（.gitignore，不进库）
 ├─ dist/                  构建输出（.gitignore）
 ├─ package.json  wrangler.toml  .nvmrc(22)  .gitignore
-└─ 建站结账页契约.md  bp-connector-20261128c.zip  方案.md
+└─ 建站结账页契约.md  bp-connector-20261128e.zip  方案.md
 ```
 
 ---
