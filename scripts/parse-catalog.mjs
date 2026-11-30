@@ -378,8 +378,33 @@ function buildHome(products, menu, catProducts) {
   const byReviews = products.slice().sort((a, b) => b.rcount - a.rcount);
   const hasPath = (p, re) => re.test((p.path || []).join(' '));
 
+  /* 原站真实板块 SKU 清单（从原站 /v6/products 响应抓取，见 data/source/home-sections.json）
+   * 命中就用原站同一批 SKU、同一顺序；未命中才退回规则挑选。 */
+  let REAL_SECTIONS = null;
+  try {
+    const p = path.join(DATA, 'source', 'home-sections.json');
+    if (fs.existsSync(p)) REAL_SECTIONS = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) { REAL_SECTIONS = null; }
+  const bySku = new Map();
+  const byPid = new Map();
+  for (const p of products) { if (p.sku) bySku.set(p.sku, p); byPid.set(p.id, p); }
+  function realItems(title, n) {
+    if (!REAL_SECTIONS) return null;
+    const hit = REAL_SECTIONS.find((s) => s.title === title);
+    if (!hit || !hit.ids || !hit.ids.length) return null;
+    const out = [];
+    for (const id of hit.ids) {
+      const p = bySku.get(String(id)) || byPid.get(String(id));
+      if (p && !used.has(p.id)) { used.add(p.id); out.push(p); }
+      if (out.length >= (n || 12)) break;
+    }
+    return out.length ? out.map(compact) : null;
+  }
+
   const used = new Set();
-  function fill(filter, n) {
+  function fill(filter, n, title) {
+    const real = title ? realItems(title, n) : null;
+    if (real && real.length >= Math.min(6, n)) return real;
     const out = [];
     for (const p of products) {
       if (out.length >= n) break;
@@ -462,7 +487,7 @@ function buildHome(products, menu, catProducts) {
   function pushProduct() {
     while (ci < PRODUCT_SECTIONS.length) {
       const s = PRODUCT_SECTIONS[ci++];
-      const items = fill(s.filter, s.n || 12);
+      const items = fill(s.filter, s.n || 12, s.title);
       if (!items.length) continue;
       sections.push({ key: s.key, title: s.title, type: s.type || 'products', items });
       return true;
