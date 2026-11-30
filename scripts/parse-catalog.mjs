@@ -371,16 +371,64 @@ function buildHome(products, menu, catProducts) {
     }
   } catch (e) {}
 
-  /* 5.3 首页商品轨道：真实商品池，按口径挑选 */
+  /* 5.3 首页板块：标题与顺序 = 原站 Contentful 组件（实测 15 个板块）
+   *     每个板块用真实商品填充：按类目路径 / 促销 / 评分 / 上新等口径挑选，
+   *     挑不满时用高评分商品补齐（保证每屏都是 12 个真商品）。 */
   const byRating = products.slice().sort((a, b) => b.rating * Math.log10(b.rcount + 10) - a.rating * Math.log10(a.rcount + 10));
-  const pick = (arr, n, filter) => arr.filter(filter || (() => true)).slice(0, n).map(compact);
+  const byReviews = products.slice().sort((a, b) => b.rcount - a.rcount);
+  const hasPath = (p, re) => re.test((p.path || []).join(' '));
 
-  const productRails = [
-    { key: 'popular', title: '지금 인기 있는 상품', sub: '리뷰·평점 기준', items: pick(byRating, 16) },
-    { key: 'new', title: '신상품', sub: '이번 주 새로 들어왔어요', items: pick(products, 16, (p) => p.isNew) },
-    { key: 'deals', title: '오늘의 특가', sub: '행사 상품 모아보기', items: pick(products.slice().sort((a, b) => b.rcount - a.rcount), 16, (p) => !!p.promo) },
-    { key: 'rating', title: '리뷰 좋은 상품', sub: '평점 4.5 이상', items: pick(byRating, 16, (p) => p.rating >= 4.5) }
-  ].filter((r) => r.items.length);
+  function fill(filter, n) {
+    const out = [];
+    const seen = new Set();
+    for (const p of products) {
+      if (out.length >= n) break;
+      if (seen.has(p.id)) continue;
+      if (!filter(p)) continue;
+      seen.add(p.id); out.push(p);
+    }
+    for (const p of byRating) {
+      if (out.length >= n) break;
+      if (seen.has(p.id)) continue;
+      seen.add(p.id); out.push(p);
+    }
+    return out.map(compact);
+  }
+
+  /* 原站板块顺序（orig-sections.json 实测 y 坐标递增） */
+  const SECTIONS = [
+    { key: 'popular', title: '인기 만점 상품, 빠르게 찾기', type: 'products', filter: () => true, n: 12 },
+    { key: 'price', title: '이 가격이면 고민 없이 바로 담기', type: 'products', filter: (p) => !!p.promo, n: 12 },
+    { key: 'signature', title: '놓치기 아까운 특별한 쇼핑아이템, 제타 시그니처', type: 'products', filter: (p) => p.rating >= 4.5 && p.rcount >= 100, n: 12 },
+    { key: 'new', title: '지금 가장 핫한 신상품', type: 'products', filter: (p) => p.isNew, n: 12 },
+    { key: 'gridnew', title: '요즘 뜨는 신상품&제철 아이템', type: 'grid', filter: (p) => p.isNew || p.rcount > 500, n: 8 },
+    { key: 'fish', title: '대한민국 수산대전 20% 할인', type: 'products', filter: (p) => hasPath(p, /수산|생선|회|해산/), n: 12 },
+    { key: 'veg', title: '신선한 품질, 가격 파괴! 끝장 채소', type: 'products', filter: (p) => hasPath(p, /채소|야채|과일/), n: 12 },
+    { key: 'kimjang', title: '김장 준비부터 보관까지 한 번에', type: 'products', filter: (p) => hasPath(p, /김치|젓갈|무|배추|양념/), n: 12 },
+    { key: 'catevent', title: '쉽고 빠르게 찾는 카테고리 행사', type: 'banners', n: 8 },
+    { key: 'xmas', title: '우리 집에 찾아온 크리스마스', type: 'products', filter: (p) => hasPath(p, /디저트|케이크|초콜릿|과자|와인/), n: 12 },
+    { key: 'dessert', title: '집에서 즐기는 디저트 맛집', type: 'products', filter: (p) => hasPath(p, /과자|빵|아이스크림|디저트|초콜릿/), n: 12 },
+    { key: 'hair', title: '매일매일 건강한 헤어 루틴', type: 'products', filter: (p) => hasPath(p, /헤어|바디|뷰티|샴푸|구강/), n: 12 },
+    { key: 'benefit', title: '혜택/이벤트 한눈에 보기', type: 'banners', n: 6 },
+    { key: 'winter', title: '따뜻함을 더하는 겨울 스타일링', type: 'products', filter: (p) => hasPath(p, /패션|언더웨어|홈웨어|양말|잡화/), n: 12 },
+    { key: 'heater', title: '겨울 추위 녹이는 온기 충전', type: 'products', filter: (p) => hasPath(p, /인테리어|침구|주방|가전|생활/), n: 12 }
+  ];
+
+  const tilePool = bannerRails.flatMap((r) => r.tiles);
+  let tileCursor = 0;
+  const sections = SECTIONS.map((s) => {
+    if (s.type === 'banners') {
+      /* 瓦片池可能不够长 → 循环取，保证板块数量与原站一致 */
+      const tiles = [];
+      for (let i = 0; i < s.n && tilePool.length; i++) tiles.push(tilePool[(tileCursor + i) % tilePool.length]);
+      tileCursor += s.n;
+      return { key: s.key, title: s.title, type: 'banners', tiles };
+    }
+    return { key: s.key, title: s.title, type: s.type, items: fill(s.filter, s.n) };
+  }).filter((s) => (s.type === 'banners' ? s.tiles.length : s.items.length));
+
+  /* 底部「상품 목록」网格：真实商品 24 个 */
+  const gridProducts = byReviews.slice(0, 24).map(compact);
 
   return {
     updated: new Date().toISOString(),
@@ -388,7 +436,11 @@ function buildHome(products, menu, catProducts) {
     side: sideRail.tiles.slice(0, 2),
     quick: quick.slice(0, 8),
     banners: bannerRails.slice(0, 6),
-    rails: productRails,
+    sections,
+    gridProducts,
+    rails: [
+      { key: 'popular', title: '지금 인기 있는 상품', items: byRating.slice(0, 12).map(compact) }
+    ],
     categories: menu.roots.map((r) => {
       const first = (catProducts.get(r.id) || [])[0];
       return { name: r.name, slug: r.slug, count: r.count, img: first ? first.img : '' };

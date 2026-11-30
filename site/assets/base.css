@@ -769,3 +769,89 @@ button.mob-only, .mob-only { display: none !important; }
   .pdp-tabs .panel { padding: 14px; }
   .zt-toast { bottom: 72px; }
 }
+
+/* =============================================================================
+ *  首页板块：横向商品轨道（原站实测 328×210 卡 / 图 136 / 绿色按钮 152×30）
+ * ============================================================================= */
+.zp-sec { margin-top: 26px; }
+.zp-sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 var(--pad); margin-bottom: 10px;
+}
+.zp-sec-head h2 { font-size: var(--fs-16); line-height: 20px; font-weight: 600; letter-spacing: -0.2px; }
+.zp-sec-head .navs { display: flex; gap: 6px; flex: none; }
+.zp-sec-head .navs button {
+  width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.zp-sec-head .navs button:hover { background: #f4f4f4; }
+.zp-sec-head .navs svg { width: 14px; height: 14px; fill: var(--text); }
+
+.zp-track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 328px; gap: var(--gap);
+  overflow-x: auto; padding: 0 var(--pad); scrollbar-width: none; scroll-snap-type: x mandatory;
+}
+.zp-track::-webkit-scrollbar { display: none; }
+.zp-track > * { scroll-snap-align: start; }
+
+/* 横向商品卡 */
+.zp-hcard {
+  position: relative; display: flex; gap: 20px; width: 328px; height: 210px;
+  background: #fff; border-radius: var(--radius); padding: 12px; align-items: flex-start;
+}
+.zp-hcard:hover { box-shadow: var(--shadow-2); }
+.zp-hcard .img {
+  position: relative; width: 136px; height: 136px; border-radius: var(--radius); overflow: hidden;
+  background: #f7f7f7; flex: none;
+}
+.zp-hcard .img img { width: 100%; height: 100%; object-fit: cover; }
+.zp-hcard .img .b {
+  position: absolute; left: 6px; top: 6px; height: 20px; padding: 0 6px; border-radius: 4px;
+  background: var(--primary); color: #fff; font-size: var(--fs-11); font-weight: 700; line-height: 20px;
+}
+.zp-hcard .info { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.zp-hcard .nm {
+  font-size: var(--fs-14); line-height: 18px; font-weight: 500; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-height: 36px;
+}
+.zp-hcard .promo {
+  margin-top: 2px; font-size: var(--fs-12); line-height: 16px; color: var(--primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.zp-hcard .unit { margin-top: 2px; font-size: var(--fs-12); line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zp-hcard .price { margin-top: auto; font-size: var(--fs-20); line-height: 20px; font-weight: 600; letter-spacing: -0.4px; }
+.zp-hcard .rt { margin-top: 2px; display: flex; align-items: center; gap: 3px; font-size: var(--fs-12); line-height: 16px; }
+.zp-hcard .rt .st { color: var(--star); letter-spacing: -1px; }
+.zp-hcard .rt .rc { color: var(--muted); }
+.zp-hcard .buy {
+  margin-top: 6px; width: 100%; height: 30px; border-radius: var(--radius);
+  background: var(--action); color: #fff; font-size: var(--fs-14); line-height: 16px; font-weight: 600;
+}
+.zp-hcard .buy:hover { background: var(--action-dark); }
+
+/* 横幅瓦片（카테고리 행사 / 혜택 모음） */
+.zp-tile { display: block; width: 328px; height: 199px; border-radius: var(--radius); overflow: hidden; background: #fff; position: relative; }
+.zp-tile img { width: 100%; height: 100%; object-fit: cover; }
+.zp-tile .cap {
+  position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: var(--fs-14); font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0,0,0,.45);
+}
+
+@media (max-width: 760px) {
+  .zp-sec { margin-top: 20px; }
+  .zp-sec-head { padding: 0 12px; }
+  .zp-sec-head h2 { font-size: var(--fs-14); }
+  .zp-sec-head .navs { display: none; }
+  .zp-track { grid-auto-columns: 300px; padding: 0 12px; }
+  .zp-hcard { width: 300px; height: 200px; gap: 12px; padding: 10px; }
+  .zp-hcard .img { width: 120px; height: 120px; }
+  .zp-hcard .nm { font-size: var(--fs-13); line-height: 17px; max-height: 34px; }
+  .zp-hcard .price { font-size: var(--fs-18); }
+  .zp-tile { width: 300px; height: 182px; }
+}
+/* 横向卡网格（板块宫格 / 전체 상품）：4 列，卡片自适应宽度 */
+.zp-hgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--pad); }
+.zp-hgrid .zp-hcard { width: 100%; }
+@media (max-width: 1180px) { .zp-hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 980px)  { .zp-hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px)  { .zp-hgrid { grid-template-columns: 1fr; padding: 0 12px; } .zp-hgrid .zp-hcard { width: 100%; } }

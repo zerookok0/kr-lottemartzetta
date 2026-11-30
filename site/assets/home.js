@@ -1,4 +1,6 @@
-/* 首页 —— 结构对齐原站：欢迎语 + 登录/注册卡 + hero（8px 边距 6:1）+ 轨道（328 卡） */
+/* 首页 —— 与原站同构：欢迎语/登录卡 → hero 1424×237 → 15 个横向商品轨道/宫格 → 상품 목록 网格
+ * 卡片形态按原站实测：328×210 横向卡（图 136×136 + 右侧信息 + 绿色 152×30 장바구니 담기）
+ */
 (function () {
   'use strict';
   var ZP = window.ZP;
@@ -30,29 +32,24 @@
       '<div class="zp-authcards">' +
         '<a class="zp-authcard" href="/login">' +
           '<span class="ic"><svg><use href="/assets/icons.svg#account"></use></svg></span>' +
-          '<span class="tx"><b>로그인</b><span>로그인 후, 배송 가능한 시간을 확인해 보세요.</span></span>' +
-          chev + '</a>' +
+          '<span class="tx"><b>로그인</b><span>로그인 후, 배송 가능한 시간을 확인해 보세요.</span></span>' + chev + '</a>' +
         '<a class="zp-authcard" href="/register">' +
           '<span class="ic"><svg><use href="/assets/icons.svg#account_new"></use></svg></span>' +
-          '<span class="tx"><b>회원가입</b><span>L.POINT 회원 가입하고 혜택 받아보세요.</span></span>' +
-          chev + '</a>' +
+          '<span class="tx"><b>회원가입</b><span>L.POINT 회원 가입하고 혜택 받아보세요.</span></span>' + chev + '</a>' +
       '</div>';
   }
 
-  /* ---------- hero：1424×237（8px 边距）+ 底部 上一张/暂停/圆点/下一张 ---------- */
+  /* ---------- hero ---------- */
   function renderHero(home) {
     var el = document.querySelector('[data-hero]');
     if (!el) return;
     var tiles = home.hero || [];
     if (!tiles.length) { el.style.display = 'none'; return; }
-
-    el.innerHTML = '<div class="zp-hero-main" data-hero-main>' +
+    el.innerHTML = '<div class="zp-hero-main">' +
       tiles.map(function (t, i) {
         return '<a class="slide' + (i === 0 ? ' on' : '') + '" href="/deals" aria-label="' + esc(t.label || t.alt || '기획전') + '">' +
-          '<picture>' +
-            '<source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
-            '<img src="' + esc(t.pc) + '" alt="' + esc(t.label) + '"' + (i ? ' loading="lazy"' : '') + '>' +
-          '</picture></a>';
+          '<picture><source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
+          '<img src="' + esc(t.pc) + '" alt="' + esc(t.label) + '"' + (i ? ' loading="lazy"' : '') + '></picture></a>';
       }).join('') +
       '<div class="zp-hero-ctrl">' +
         '<button type="button" data-hero-prev aria-label="이전 배너"><svg><use href="/assets/icons.svg#arrow_left"></use></svg></button>' +
@@ -61,8 +58,7 @@
           return '<button type="button" data-dot="' + i + '"' + (i === 0 ? ' class="on"' : '') + ' aria-label="' + (i + 1) + '번째 배너"></button>';
         }).join('') + '</span>' +
         '<button type="button" data-hero-next aria-label="다음 배너"><svg><use href="/assets/icons.svg#arrow_right"></use></svg></button>' +
-      '</div>' +
-    '</div>';
+      '</div></div>';
 
     var idx = 0, timer = 0, paused = false;
     var slides = el.querySelectorAll('.slide');
@@ -74,8 +70,7 @@
     }
     function auto() {
       clearInterval(timer);
-      if (paused) return;
-      timer = setInterval(function () { go(idx + 1); }, 5000);
+      if (!paused) timer = setInterval(function () { go(idx + 1); }, 5000);
     }
     el.querySelector('[data-hero-prev]').addEventListener('click', function () { go(idx - 1); auto(); });
     el.querySelector('[data-hero-next]').addEventListener('click', function () { go(idx + 1); auto(); });
@@ -84,109 +79,123 @@
       e.currentTarget.querySelector('use').setAttribute('href', '/assets/icons.svg#' + (paused ? 'play' : 'pause'));
       auto();
     });
-    dots.forEach(function (d) {
-      d.addEventListener('click', function () { go(Number(d.getAttribute('data-dot'))); auto(); });
-    });
+    dots.forEach(function (d) { d.addEventListener('click', function () { go(Number(d.getAttribute('data-dot'))); auto(); }); });
     auto();
   }
 
-  /* ---------- 优惠券（原站无此模块，压低权重保留） ---------- */
-  function renderCoupons() {
-    var el = document.querySelector('[data-coupons]');
-    if (!el) return;
-    var list = [
-      { t: '신규 가입 5,000원 할인', d: '3만원 이상 · 1회', code: 'WELCOME5K' },
-      { t: '제타패스 무료배송', d: '첫 달 배송비 0원', code: 'ZETTAPASS' },
-      { t: '새벽배송 2,000원 할인', d: '4만원 이상 · 주중', code: 'FRESH2K' },
-      { t: '카드 결제 5% 즉시할인', d: '최대 1만원 · 1일 1회', code: 'CARD5' }
-    ];
-    el.innerHTML = list.map(function (c) {
-      return '<div class="zp-coupon"><div><div class="c-t">' + esc(c.t) + '</div>' +
-        '<div class="c-d">' + esc(c.d) + '</div></div>' +
-        '<button class="c-btn" type="button" data-coupon="' + esc(c.code) + '">쿠폰 받기</button></div>';
-    }).join('');
-    el.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-coupon]');
-      if (!b) return;
-      b.classList.add('done');
-      b.textContent = '받았어요';
-      ZP.toast('쿠폰이 발급되었습니다.');
-    });
+  /* ---------- 横向商品卡（原站 328×210） ---------- */
+  function hcardHtml(p) {
+    var stars = '';
+    if (p.rating) {
+      var full = Math.round(p.rating);
+      stars = '<span class="rt"><span class="st">' + '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full) + '</span>' +
+        '<span class="rc">(' + ZP.num(p.rcount) + ')</span></span>';
+    }
+    return '<li class="zp-hcard">' +
+      '<a class="img" href="' + esc(p.url) + '" aria-label="' + esc(p.name) + '">' +
+        '<img src="' + esc(ZP.img(p.img, 300)) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+        (p.isNew ? '<span class="b">신상품</span>' : '') +
+      '</a>' +
+      '<div class="info">' +
+        '<a class="nm" href="' + esc(p.url) + '">' + esc(p.name) + '</a>' +
+        (p.promo ? '<div class="promo">' + esc(p.promo) + '</div>' : '') +
+        '<div class="unit">' + esc(p.pack || '') + (p.unit ? (p.pack ? ' ' : '') + '(' + esc(p.unit) + ')' : '') + '</div>' +
+        '<div class="price">' + ZP.num(p.price) + '원</div>' +
+        (stars || '<span class="rt"><span class="rc">리뷰 없음</span></span>') +
+        '<button class="buy" type="button" data-hadd="' + esc(p.id) + '">장바구니 담기</button>' +
+      '</div>' +
+    '</li>';
   }
 
-  /* ---------- 商品轨道 ---------- */
-  function railHtml(title, sub, cards, moreHref) {
-    return '<section class="section"><div class="section-head"><div>' +
-      '<h2>' + esc(title) + '</h2>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
-      '</div>' + (moreHref ? '<a class="more" href="' + moreHref + '">전체 보기 →</a>' : '') + '</div>' +
-      '<div class="zp-rail"><button class="rail-nav prev" type="button" aria-label="이전">' + ZP.icon('arrowLeft') + '</button>' +
-      '<ul class="rail-track">' + cards + '</ul>' +
-      '<button class="rail-nav next" type="button" aria-label="다음">' + ZP.icon('arrowRight') + '</button></div></section>';
+  /* ---------- 板块 ---------- */
+  function sectionHead(title, hasNav) {
+    return '<div class="zp-sec-head"><h2>' + esc(title) + '</h2>' +
+      (hasNav ? '<span class="navs"><button type="button" class="prev" aria-label="이전">' + ZP.icon('arrowLeft') + '</button>' +
+        '<button type="button" class="next" aria-label="다음">' + ZP.icon('arrowRight') + '</button></span>' : '') +
+      '</div>';
   }
 
-  function bannerRail(r) {
-    var tiles = r.tiles.slice(0, 8).map(function (t) {
-      return '<a class="zp-card banner" href="/deals">' +
-        '<span class="thumb"><picture>' +
+  function productsSection(s) {
+    var cards = s.items.map(function (o) { return hcardHtml(prodFromCompact(o)); }).join('');
+    return '<section class="zp-sec" data-sec="' + esc(s.key) + '">' + sectionHead(s.title, true) +
+      '<ul class="zp-track">' + cards + '</ul></section>';
+  }
+
+  function bannersSection(s) {
+    var cards = s.tiles.map(function (t) {
+      return '<a class="zp-tile" href="/deals"><picture>' +
         '<source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
-        '<img src="' + esc(t.tl || t.pc) + '" alt="' + esc(t.label) + '" loading="lazy"></picture></span>' +
-        '</a>';
+        '<img src="' + esc(t.tl || t.pc) + '" alt="' + esc(t.label) + '" loading="lazy"></picture></a>';
     }).join('');
-    return railHtml(r.title || '기획전', '', tiles, '/deals');
+    return '<section class="zp-sec" data-sec="' + esc(s.key) + '">' + sectionHead(s.title, true) +
+      '<div class="zp-track">' + cards + '</div></section>';
   }
 
-  function renderRails(home) {
-    var el = document.querySelector('[data-rails]');
-    if (!el) return;
-    var out = [];
-    var rails = home.rails || [];
-    var banners = home.banners || [];
-    (banners[0] ? [bannerRail(banners[0])] : []).forEach(function (x) { out.push(x); });
-    rails.forEach(function (r, i) {
-      var cards = r.items.map(function (o) { return ZP.cardHtml(prodFromCompact(o)); }).join('');
-      out.push(railHtml(r.title, r.sub, cards, i === 0 ? '/best' : '/products/search'));
-      if (banners[i + 1]) out.push(bannerRail(banners[i + 1]));
-    });
-    el.innerHTML = out.join('');
+  function gridSection(s) {
+    var cards = s.items.map(function (o) { return hcardHtml(prodFromCompact(o)); }).join('');
+    return '<section class="zp-sec" data-sec="' + esc(s.key) + '">' + sectionHead(s.title, false) +
+      '<ul class="zp-hgrid">' + cards + '</ul></section>';
+  }
 
-    el.querySelectorAll('.zp-rail').forEach(function (rail) {
-      var track = rail.querySelector('.rail-track');
-      var prev = rail.querySelector('.prev'), next = rail.querySelector('.next');
-      var step = function () { return Math.max(336, track.clientWidth * 0.8); };
+  function renderSections(home) {
+    var el = document.querySelector('[data-sections]');
+    if (!el) return;
+    el.innerHTML = (home.sections || []).map(function (s) {
+      if (s.type === 'banners') return bannersSection(s);
+      if (s.type === 'grid') return gridSection(s);
+      return productsSection(s);
+    }).join('');
+
+    el.querySelectorAll('.zp-sec').forEach(function (sec) {
+      var track = sec.querySelector('.zp-track');
+      if (!track) return;
+      var prev = sec.querySelector('.navs .prev'), next = sec.querySelector('.navs .next');
+      var step = function () { return Math.max(336, track.clientWidth * 0.82); };
       prev && prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
       next && next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
     });
   }
 
-  /* ---------- 类目宫格 ---------- */
-  function renderCatGrid(home) {
-    var el = document.querySelector('[data-catcards]');
+  /* ---------- 底部 상품 목록 ---------- */
+  function renderGrid(home) {
+    var el = document.querySelector('[data-allproducts]');
     if (!el) return;
-    ZP.load('/data/menu.json').then(function (menu) {
-      var roots = (menu.roots || []).slice(0, 8);
-      var thumbs = {};
-      (home.categories || []).forEach(function (c) { thumbs[c.slug] = c.img; });
-      el.innerHTML = roots.map(function (r) {
-        var img = thumbs[r.slug];
-        return '<li class="zp-card"><a class="thumb" href="/category/' + esc(r.slug) + '" style="aspect-ratio:16/9">' +
-          (img ? '<img src="' + esc(ZP.img(img, 300)) + '" alt="' + esc(r.name) + '" loading="lazy">' : '') +
-          '</a><div class="body"><a class="nm" href="/category/' + esc(r.slug) + '" style="min-height:20px">' + esc(r.name) + '</a>' +
-          '<div class="meta"><span>' + ZP.num(r.count) + '개 상품</span></div></div></li>';
-      }).join('');
-    }).catch(function () {});
+    var items = home.gridProducts || [];
+    if (!items.length) { el.style.display = 'none'; return; }
+    el.innerHTML = sectionHead('전체 상품', false) +
+      '<ul class="zp-hgrid">' + items.map(function (o) { return hcardHtml(prodFromCompact(o)); }).join('') + '</ul>';
   }
+
+  /* ---------- 横向卡加购（按钮委派） ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hadd]') : null;
+    if (!b) return;
+    e.preventDefault();
+    var card = b.closest('.zp-hcard');
+    var id = b.getAttribute('data-hadd');
+    ZP.load('/data/home.json').then(function (home) {
+      var hit = null;
+      (home.sections || []).forEach(function (s) {
+        (s.items || []).forEach(function (o) { if (o.i === id) hit = hit || o; });
+      });
+      (home.gridProducts || []).forEach(function (o) { if (o.i === id) hit = hit || o; });
+      if (!hit) { ZP.toast('상품 정보를 찾을 수 없습니다.'); return; }
+      ZP.cart.add(prodFromCompact(hit), 1);
+      ZP.toast('장바구니에 담았습니다.');
+      try { ZP.pixel && ZP.pixel.addToCart(prodFromCompact(hit), 1); } catch (err) {}
+    }).catch(function () { ZP.toast('잠시 후 다시 시도해 주세요.'); });
+  });
 
   function boot() {
     renderGreet();
     ZP.load('/data/home.json').then(function (home) {
       renderHero(home);
-      renderCoupons();
-      renderRails(home);
-      renderCatGrid(home);
+      renderSections(home);
+      renderGrid(home);
     }).catch(function (e) {
       console.error('[home] 数据加载失败', e);
-      var el = document.querySelector('[data-rails]');
-      if (el) el.innerHTML = '<section class="section"><div class="empty"><b>상품을 불러오지 못했습니다</b>잠시 후 새로고침해 주세요.</div></section>';
+      var el = document.querySelector('[data-sections]');
+      if (el) el.innerHTML = '<div class="empty"><b>상품을 불러오지 못했습니다</b>잠시 후 새로고침해 주세요.</div>';
     });
   }
 
