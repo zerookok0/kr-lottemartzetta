@@ -371,64 +371,119 @@ function buildHome(products, menu, catProducts) {
     }
   } catch (e) {}
 
-  /* 5.3 首页板块：标题与顺序 = 原站 Contentful 组件（实测 15 个板块）
-   *     每个板块用真实商品填充：按类目路径 / 促销 / 评分 / 上新等口径挑选，
-   *     挑不满时用高评分商品补齐（保证每屏都是 12 个真商品）。 */
+  /* 5.3 首页板块：标题与顺序 = 原站 Contentful 组件；板块之间按原站节奏
+   *     交替「图片瓦片行(卡片图) → 3 行商品 → 瓦片行 → …」
+   *     全局 used 集合保证同一商品/同一张图不重复出现。 */
   const byRating = products.slice().sort((a, b) => b.rating * Math.log10(b.rcount + 10) - a.rating * Math.log10(a.rcount + 10));
   const byReviews = products.slice().sort((a, b) => b.rcount - a.rcount);
   const hasPath = (p, re) => re.test((p.path || []).join(' '));
 
+  const used = new Set();
   function fill(filter, n) {
     const out = [];
-    const seen = new Set();
     for (const p of products) {
       if (out.length >= n) break;
-      if (seen.has(p.id)) continue;
-      if (!filter(p)) continue;
-      seen.add(p.id); out.push(p);
+      if (used.has(p.id) || !filter(p)) continue;
+      used.add(p.id); out.push(p);
     }
+    /* 不够时用高评分补齐（同样跳过已用过的） */
     for (const p of byRating) {
       if (out.length >= n) break;
-      if (seen.has(p.id)) continue;
-      seen.add(p.id); out.push(p);
+      if (used.has(p.id)) continue;
+      used.add(p.id); out.push(p);
     }
     return out.map(compact);
   }
 
-  /* 原站板块顺序（orig-sections.json 实测 y 坐标递增） */
-  const SECTIONS = [
-    { key: 'popular', title: '인기 만점 상품, 빠르게 찾기', type: 'products', filter: () => true, n: 12 },
-    { key: 'price', title: '이 가격이면 고민 없이 바로 담기', type: 'products', filter: (p) => !!p.promo, n: 12 },
-    { key: 'signature', title: '놓치기 아까운 특별한 쇼핑아이템, 제타 시그니처', type: 'products', filter: (p) => p.rating >= 4.5 && p.rcount >= 100, n: 12 },
-    { key: 'new', title: '지금 가장 핫한 신상품', type: 'products', filter: (p) => p.isNew, n: 12 },
-    { key: 'gridnew', title: '요즘 뜨는 신상품&제철 아이템', type: 'grid', filter: (p) => p.isNew || p.rcount > 500, n: 8 },
-    { key: 'fish', title: '대한민국 수산대전 20% 할인', type: 'products', filter: (p) => hasPath(p, /수산|생선|회|해산/), n: 12 },
-    { key: 'veg', title: '신선한 품질, 가격 파괴! 끝장 채소', type: 'products', filter: (p) => hasPath(p, /채소|야채|과일/), n: 12 },
-    { key: 'kimjang', title: '김장 준비부터 보관까지 한 번에', type: 'products', filter: (p) => hasPath(p, /김치|젓갈|무|배추|양념/), n: 12 },
-    { key: 'catevent', title: '쉽고 빠르게 찾는 카테고리 행사', type: 'banners', n: 8 },
-    { key: 'xmas', title: '우리 집에 찾아온 크리스마스', type: 'products', filter: (p) => hasPath(p, /디저트|케이크|초콜릿|과자|와인/), n: 12 },
-    { key: 'dessert', title: '집에서 즐기는 디저트 맛집', type: 'products', filter: (p) => hasPath(p, /과자|빵|아이스크림|디저트|초콜릿/), n: 12 },
-    { key: 'hair', title: '매일매일 건강한 헤어 루틴', type: 'products', filter: (p) => hasPath(p, /헤어|바디|뷰티|샴푸|구강/), n: 12 },
-    { key: 'benefit', title: '혜택/이벤트 한눈에 보기', type: 'banners', n: 6 },
-    { key: 'winter', title: '따뜻함을 더하는 겨울 스타일링', type: 'products', filter: (p) => hasPath(p, /패션|언더웨어|홈웨어|양말|잡화/), n: 12 },
-    { key: 'heater', title: '겨울 추위 녹이는 온기 충전', type: 'products', filter: (p) => hasPath(p, /인테리어|침구|주방|가전|생활/), n: 12 }
+  /* 原站板块定义（标题照抄） */
+  const PRODUCT_SECTIONS = [
+    { key: 'popular', title: '인기 만점 상품, 빠르게 찾기', filter: () => true },
+    { key: 'price', title: '이 가격이면 고민 없이 바로 담기', filter: (p) => !!p.promo },
+    { key: 'signature', title: '놓치기 아까운 특별한 쇼핑아이템, 제타 시그니처', filter: (p) => p.rating >= 4.4 && p.rcount >= 30 },
+    { key: 'new', title: '지금 가장 핫한 신상품', filter: (p) => p.isNew },
+    { key: 'gridnew', title: '요즘 뜨는 신상품&제철 아이템', type: 'grid', n: 8, filter: (p) => p.isNew || p.rcount > 100 },
+    { key: 'fish', title: '대한민국 수산대전 20% 할인', filter: (p) => hasPath(p, /수산|생선|회|해산|건어/) },
+    { key: 'veg', title: '신선한 품질, 가격 파괴! 끝장 채소', filter: (p) => hasPath(p, /채소|야채|버섯|나물/) },
+    { key: 'fruit', title: '제철 과일, 지금이 가장 맛있을 때', filter: (p) => hasPath(p, /과일|사과|배|감귤|포도|딸기|수박/) },
+    { key: 'kimjang', title: '김장 준비부터 보관까지 한 번에', filter: (p) => hasPath(p, /김치|젓갈|무|배추|양념|소금/) },
+    { key: 'xmas', title: '우리 집에 찾아온 크리스마스', filter: (p) => hasPath(p, /디저트|케이크|초콜릿|와인|스낵/) },
+    { key: 'dessert', title: '집에서 즐기는 디저트 맛집', filter: (p) => hasPath(p, /과자|빵|아이스크림|디저트|초콜릿|음료/) },
+    { key: 'hair', title: '매일매일 건강한 헤어 루틴', filter: (p) => hasPath(p, /헤어|바디|뷰티|샴푸|구강/) },
+    { key: 'winter', title: '따뜻함을 더하는 겨울 스타일링', filter: (p) => hasPath(p, /패션|언더웨어|홈웨어|양말|잡화/) },
+    { key: 'heater', title: '겨울 추위 녹이는 온기 충전', filter: (p) => hasPath(p, /인테리어|침구|주방|가전|생활/) },
+    { key: 'daily', title: '매일 쓰는 생활용품 모아보기', filter: (p) => hasPath(p, /생활|세제|제지|주방|욕실/) }
   ];
 
-  const tilePool = bannerRails.flatMap((r) => r.tiles);
-  let tileCursor = 0;
-  const sections = SECTIONS.map((s) => {
-    if (s.type === 'banners') {
-      /* 瓦片池可能不够长 → 循环取，保证板块数量与原站一致 */
-      const tiles = [];
-      for (let i = 0; i < s.n && tilePool.length; i++) tiles.push(tilePool[(tileCursor + i) % tilePool.length]);
-      tileCursor += s.n;
-      return { key: s.key, title: s.title, type: 'banners', tiles };
+  /* 真实瓦片（原站 Contentful 素材）：只有 3 个 carousel 带图
+   *   상단스와이프배너2 = 6 张、하단스와이프배너2 = 14 张、최단스와이프배너2 = 11 张
+   * 把 31 张按 5 张一行切成「卡片图行」，标题用它们原生的板块名，图不重复。 */
+  const heroKeys = new Set((heroRail.tiles || []).map((t) => t.pc || t.tl || t.mo));
+  const pooled = [];
+  const seenTile = new Set();
+  for (const c of carousels) {
+    const items = (c.items || []).filter((i) => Array.isArray(i.images) && i.images.length);
+    if (!items.length) continue;
+    const label = String(c.label || '').trim();
+    for (const it of items) {
+      const t = toTile(it);
+      const key = t.pc || t.tl || t.mo;
+      if (!key || seenTile.has(key) || heroKeys.has(key)) continue;
+      seenTile.add(key);
+      pooled.push({ tile: t, label });
     }
-    return { key: s.key, title: s.title, type: s.type, items: fill(s.filter, s.n) };
-  }).filter((s) => (s.type === 'banners' ? s.tiles.length : s.items.length));
+  }
+  const TILE_ROW_TITLES = [
+    '쉽고 빠르게 찾는 카테고리 행사', '혜택/이벤트 한눈에 보기', '이번 주 기획전',
+    '제타패스 혜택 모아보기', '카테고리별 인기 행사', '제타 브랜드관'
+  ];
+  const tileRows = [];
+  const usedTitles = new Set();
+  for (let i = 0; i < pooled.length; i += 5) {
+    const chunk = pooled.slice(i, i + 5);
+    if (chunk.length < 3) break;
+    /* 标题不重复：优先用原生 carousel 名，用过了就取备用标题 */
+    let title = chunk[0].label || '';
+    if (!title || usedTitles.has(title)) {
+      title = TILE_ROW_TITLES.find((t) => !usedTitles.has(t)) || ('기획전 ' + (tileRows.length + 1));
+    }
+    usedTitles.add(title);
+    tileRows.push({ key: 'banner' + (tileRows.length + 1), title, type: 'banners', tiles: chunk.map((c) => c.tile) });
+  }
 
-  /* 底部「상품 목록」网格：真实商品 24 个 */
-  const gridProducts = byReviews.slice(0, 24).map(compact);
+  /* 组装：瓦片行 → 商品行×3 → 瓦片行 → …（原站的一行卡片图 + 几行商品图节奏） */
+  const sections = [];
+  let rowCursor = 0;
+  let ci = 0;
+  function pushBannerRow() {
+    if (rowCursor >= tileRows.length) return false;
+    sections.push(tileRows[rowCursor++]);
+    return true;
+  }
+  function pushProduct() {
+    while (ci < PRODUCT_SECTIONS.length) {
+      const s = PRODUCT_SECTIONS[ci++];
+      const items = fill(s.filter, s.n || 12);
+      if (!items.length) continue;
+      sections.push({ key: s.key, title: s.title, type: s.type || 'products', items });
+      return true;
+    }
+    return false;
+  }
+
+  pushBannerRow();          /* hero 下面先来一行卡片图（与原站一致） */
+  let pcount = 0;
+  while (ci < PRODUCT_SECTIONS.length) {
+    pushProduct(); pcount++;
+    if (pcount % 3 === 0) pushBannerRow();
+  }
+
+  /* 底部「상품 목록」网格：真实商品 24 个（同样不重复） */
+  const gridProducts = [];
+  for (const p of byReviews) {
+    if (gridProducts.length >= 24) break;
+    if (used.has(p.id)) continue;
+    used.add(p.id); gridProducts.push(compact(p));
+  }
 
   return {
     updated: new Date().toISOString(),
