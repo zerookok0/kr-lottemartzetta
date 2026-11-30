@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>주문서 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+  <!-- ① UTM 捕获：同步内联，必须最先执行，且每个页面都要有 -->
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+
+  <!-- ② 购物车骨架：必须在 connector.js 之前就存在（defer 脚本早于 hydration） -->
+  <script>
+    window.__BP_CART__ = {
+      order_number: "", currency: "", total: 0, total_amount: "",
+      items: [], locale: document.documentElement.lang || "en"
+    };
+  </script>
+
+  <!-- ③ connector 资源（绝对路径，契约 §2） -->
+  <link rel="stylesheet" href="/bp/connector.css">
+  <script defer src="/bp/connector.js"></script>
+
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/layout.js"></script>
+  <script defer src="/assets/checkout.js"></script>
+</head>
+<body data-page="checkout">
+  <div class="skip-links"><a href="#main">본문 바로가기</a></div>
+  <div data-zp-header></div>
+  <div data-zp-drawer></div>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="/">홈</a><span class="sep">/</span>
+        <a href="/cart">장바구니</a><span class="sep">/</span>
+        <span class="cur">주문서</span>
+      </nav>
+      <div class="page-head">
+        <h1>주문서</h1>
+        <span class="cnt" data-order-label>주문번호 발급 중…</span>
+      </div>
+
+      <div class="co-layout">
+        <!-- 左：表单（卡表单必须在首屏，不做二段式） -->
+        <form id="bp-form" novalidate autocomplete="on">
+
+          <section class="co-card">
+            <h2><span class="n">1</span> 수령 방법</h2>
+            <div class="method-list">
+              <label class="method on">
+                <input type="radio" name="fulfilment" value="delivery" checked>
+                <span><span class="t">배송</span><br><span class="d">오늘 주문 시 내일 새벽 도착</span></span>
+                <span class="r">3,000원 / 4만원 이상 무료</span>
+              </label>
+              <label class="method">
+                <input type="radio" name="fulfilment" value="pickup">
+                <span><span class="t">매장 수령</span><br><span class="d">준비 완료 후 2시간 내 수령</span></span>
+                <span class="r">수령비 무료</span>
+              </label>
+            </div>
+            <div class="method-detail" data-pickup hidden>
+              <div class="field-row">
+                <div class="field">
+                  <label for="t-store">수령 매장 <span class="req">*</span></label>
+                  <select id="t-store" name="store">
+                    <option value="302" selected>제타플렉스 잠실점 (서울 송파구 올림픽로 240)</option>
+                    <option value="101">롯데마트 월드타워점 (서울 송파구 올림픽로 300)</option>
+                    <option value="215">롯데마트 수원점 (경기 수원시 권선구 세화로 134)</option>
+                    <option value="330">롯데마트 인천연수점 (인천 연수구 송도과학로 16)</option>
+                    <option value="418">롯데마트 대전터미널점 (대전 동구 동서대로 1689)</option>
+                    <option value="512">롯데마트 부산광복점 (부산 중구 중앙대로 2)</option>
+                    <option value="603">롯데마트 울산점 (울산 남구 삼산로 282)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="t-picktime">수령 시간 <span class="req">*</span></label>
+                  <select id="t-picktime" name="picktime">
+                    <option>가능한 빨리 (약 2시간 후)</option>
+                    <option>오늘 18:00 ~ 20:00</option>
+                    <option>오늘 20:00 ~ 22:00</option>
+                    <option>내일 10:00 ~ 12:00</option>
+                    <option>내일 14:00 ~ 16:00</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="co-card">
+            <h2><span class="n">2</span> 주문자 정보</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="t-name">이름 <span class="req">*</span></label>
+                <input id="t-name" name="name" autocomplete="name" placeholder="홍길동">
+              </div>
+              <div class="field">
+                <label for="t-phone">휴대폰 번호 <span class="req">*</span></label>
+                <input id="t-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678">
+              </div>
+            </div>
+            <div class="field">
+              <label for="t-email">이메일 <span class="req">*</span></label>
+              <input id="t-email" name="email" type="email" autocomplete="email" placeholder="email@example.com">
+              <div class="hint">주문 확인서와 배송 알림을 받으실 이메일입니다.</div>
+            </div>
+          </section>
+
+          <section class="co-card" data-addr-card>
+            <h2><span class="n">3</span> 배송지 정보</h2>
+            <div class="field-row-3">
+              <div class="field">
+                <label for="t-zip">우편번호 <span class="req">*</span></label>
+                <input id="t-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="05608">
+              </div>
+              <div class="field" style="grid-column:span 2">
+                <label for="t-city">시/도 · 시/군/구 <span class="req">*</span></label>
+                <input id="t-city" name="city" autocomplete="address-level2" placeholder="서울특별시 송파구">
+              </div>
+            </div>
+            <div class="field">
+              <label for="t-addr">주소 <span class="req">*</span></label>
+              <input id="t-addr" name="addr" autocomplete="address-line1" placeholder="올림픽로 240">
+            </div>
+            <div class="field">
+              <label for="t-addr2">상세 주소</label>
+              <input id="t-addr2" name="addr2" autocomplete="address-line2" placeholder="101동 1001호">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="t-country">국가</label>
+                <select id="t-country" name="country" autocomplete="country">
+                  <option value="KR" selected>대한민국 (KR)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t-note">배송 요청사항</label>
+                <input id="t-note" name="note" autocomplete="off" placeholder="예: 문 앞에 놓아주세요">
+              </div>
+            </div>
+          </section>
+
+          <section class="co-card">
+            <h2><span class="n">4</span> 결제 수단</h2>
+            <div class="method-list">
+              <label class="method on">
+                <input type="radio" name="pay" value="card" checked>
+                <span><span class="t">신용카드 / 체크카드</span><br><span class="d">Visa · Mastercard · JCB · Amex · 국내 모든 카드</span></span>
+                <span class="r">즉시 승인</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="co-card">
+            <h2><span class="n">5</span> 카드 정보</h2>
+            <!-- 卡片三字段：id 固定，普通 input，容器带 .bp-card-fields（契约 §4） -->
+            <div class="bp-card-fields">
+              <div class="field">
+                <label for="bp-card-number">카드 번호 <span class="req">*</span></label>
+                <input id="bp-card-number" name="card-number" type="text" inputmode="numeric"
+                       autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="bp-card-expiry">유효기간 <span class="req">*</span></label>
+                  <input id="bp-card-expiry" name="card-expiry" type="text" inputmode="numeric"
+                         autocomplete="cc-exp" maxlength="7" placeholder="MM/YY">
+                </div>
+                <div class="field">
+                  <label for="bp-card-cvc">CVC <span class="req">*</span></label>
+                  <input id="bp-card-cvc" name="card-cvc" type="text" inputmode="numeric"
+                         autocomplete="cc-csc" maxlength="4" placeholder="CVC">
+                </div>
+              </div>
+            </div>
+
+            <!-- 合计：文本 + 机器可读整数，同源（契约 §4.1） -->
+            <div class="co-total">
+              <span>총 결제 금액</span>
+              <span id="bp-total" data-amount="0" data-currency="KRW">0원</span>
+            </div>
+
+            <!-- 错误区：常驻 DOM，默认空字符串，不要 display:none -->
+            <div id="bp-error" role="alert" aria-live="polite"></div>
+            <div class="co-error" data-co-error role="alert" aria-live="polite"></div>
+
+            <button id="bp-submit" type="submit" class="btn btn-primary btn-lg btn-block">결제하기</button>
+            <div class="co-secure">🔒 개인정보는 SSL 256-bit로 암호화되어 전송됩니다.</div>
+          </section>
+        </form>
+
+        <!-- 右：订单摘要 -->
+        <aside class="co-summary">
+          <h2>주문 상품</h2>
+          <div data-lines></div>
+          <div class="co-sum-line"><span>상품 금액</span><b data-subtotal>0원</b></div>
+          <div class="co-sum-line"><span>할인 금액</span><b data-saved style="color:#e42910">-0원</b></div>
+          <div class="co-sum-line"><span data-ship-label>배송비</span><b data-ship>0원</b></div>
+          <div class="co-sum-line total"><span>총 결제 금액</span><b data-total>0원</b></div>
+          <div class="co-sum-line" style="font-size:12px;color:#767676"><span data-fulfil>수령 방법</span><b data-fulfil-v>배송</b></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div data-zp-footer id="footer"></div>
+  <div data-zp-mobilebar></div>
+</body>
+</html>

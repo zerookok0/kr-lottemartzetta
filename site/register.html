@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>회원가입 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-page="register" style="background:#fff">
+  <div class="auth-wrap">
+    <aside class="auth-brand">
+      <div class="k">LOTTE MART ZETTA</div>
+      <h2>회원이 되면<br>더 많은 혜택이</h2>
+      <p>신규 가입 쿠폰 5,000원, 제타패스 첫 달 무료배송, L.POINT 적립까지 한 번에 받아보세요.</p>
+      <ul>
+        <li>🎉 신규 가입 5,000원 할인 쿠폰</li>
+        <li>🚚 4만원 이상 무료배송</li>
+        <li>⭐ 구매 후 L.POINT 적립</li>
+      </ul>
+    </aside>
+
+    <section class="auth-form">
+      <a href="/" style="display:inline-block;margin-bottom:22px">
+        <svg style="width:92px;height:42px" aria-label="롯데마트 제타"><use href="/assets/icons.svg#logo"></use></svg>
+      </a>
+      <h1>회원가입</h1>
+      <p class="lead">필수 정보만 입력하면 바로 가입이 완료됩니다.</p>
+
+      <form data-auth-form="register" autocomplete="on">
+        <div class="field">
+          <label for="r-id">아이디(이메일) <span class="req">*</span></label>
+          <input id="r-id" name="email" type="email" autocomplete="email" placeholder="example@lotte.net" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="r-name">이름 <span class="req">*</span></label>
+            <input id="r-name" name="name" autocomplete="name" placeholder="홍길동" required>
+          </div>
+          <div class="field">
+            <label for="r-phone">휴대폰 번호 <span class="req">*</span></label>
+            <input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-pw">비밀번호 <span class="req">*</span></label>
+          <input id="r-pw" name="password" type="password" autocomplete="new-password" placeholder="영문·숫자 포함 8자 이상" required>
+          <div class="hint">데모 환경에서는 길이만 확인합니다.</div>
+        </div>
+        <div class="field">
+          <label for="r-pw2">비밀번호 확인 <span class="req">*</span></label>
+          <input id="r-pw2" name="password2" type="password" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요" required>
+        </div>
+
+        <div class="auth-checks">
+          <label><input type="checkbox" data-agree="all"> <b>전체 동의</b></label>
+          <label><input type="checkbox" data-agree="terms" required> [필수] 이용약관 동의</label>
+          <label><input type="checkbox" data-agree="privacy" required> [필수] 개인정보 수집·이용 동의</label>
+          <label><input type="checkbox" data-agree="marketing"> [선택] 광고성 정보 수신 동의</label>
+        </div>
+
+        <div class="auth-msg" data-msg></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">가입하기</button>
+      </form>
+
+      <div class="auth-links"><span>이미 계정이 있으신가요?</span><a href="/login">로그인</a></div>
+      <p class="auth-foot">
+        본 페이지는 데모 환경입니다. 입력한 정보는 브라우저에만 저장되며 서버로 전송되지 않습니다.
+      </p>
+    </section>
+  </div>
+</body>
+</html>

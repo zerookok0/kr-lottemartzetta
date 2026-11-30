@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>페이지를 찾을 수 없습니다 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/layout.js"></script>
+  
+</head>
+<body data-page="404">
+  <div class="skip-links"><a href="#main">본문 바로가기</a><a href="#footer">바닥글로 건너뛰기</a></div>
+  <div data-zp-header></div>
+  <div data-zp-drawer></div>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">홈</a><span class="sep">/</span><span class="cur">페이지를 찾을 수 없습니다</span></nav>
+      <div class="page-head"><h1>페이지를 찾을 수 없습니다</h1></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px 30px;margin-bottom:40px">
+        <div class="doc-body">
+<div style="text-align:center;padding:40px 0">
+<h2 style="border:0;margin:0 0 10px">404</h2>
+<p style="font-size:18px;color:#222;font-weight:700">요청하신 페이지를 찾을 수 없습니다.</p>
+<p>주소가 정확한지 확인하시거나, 아래 버튼으로 이동해 주세요.</p>
+<p style="margin-top:20px"><a class="btn btn-primary" href="/">홈으로</a> <a class="btn" href="/best">베스트 상품</a> <a class="btn" href="/info/faq">고객센터</a></p>
+</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-zp-footer id="footer"></div>
+  <div data-zp-mobilebar></div>
+</body>
+</html>

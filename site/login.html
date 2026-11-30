@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>로그인 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/auth.js"></script>
+</head>
+<body data-page="login" style="background:#fff">
+  <div class="auth-wrap">
+    <aside class="auth-brand">
+      <div class="k">LOTTE MART ZETTA</div>
+      <h2>온라인 신선 장보기의<br>새로운 기준</h2>
+      <p>오늘 주문하고 내일 새벽에 받는 신선식품부터 생활용품까지, 롯데마트 제타에서 한 번에 해결하세요.</p>
+      <ul>
+        <li>🚚 새벽배송 · 매장 수령 동시 지원</li>
+        <li>🎁 제타패스 구독 시 무료배송</li>
+        <li>💳 L.POINT 적립 · 카드 즉시할인</li>
+      </ul>
+    </aside>
+
+    <section class="auth-form">
+      <a href="/" style="display:inline-block;margin-bottom:22px">
+        <svg style="width:92px;height:42px" aria-label="롯데마트 제타"><use href="/assets/icons.svg#logo"></use></svg>
+      </a>
+      <h1>로그인</h1>
+      <p class="lead">롯데마트 제타 계정으로 로그인해 주세요.</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="on" data-tab="id">아이디 로그인</button>
+        <button type="button" data-tab="otp">휴대폰 간편로그인</button>
+      </div>
+
+      <form data-auth-form="login" autocomplete="on">
+        <div class="field">
+          <label for="l-id">아이디(이메일)</label>
+          <input id="l-id" name="id" type="text" autocomplete="username" placeholder="example@lotte.net" required>
+        </div>
+        <div class="field">
+          <label for="l-pw">비밀번호</label>
+          <input id="l-pw" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required>
+        </div>
+        <div class="auth-msg" data-msg></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">로그인</button>
+      </form>
+
+      <div class="auth-links">
+        <a href="/register">회원가입</a>
+        <a href="#" data-find>아이디·비밀번호 찾기</a>
+      </div>
+
+      <div class="auth-or">또는</div>
+      <div class="social-row">
+        <button class="btn" type="button" data-social="kakao">카카오</button>
+        <button class="btn" type="button" data-social="naver">네이버</button>
+        <button class="btn" type="button" data-social="apple">Apple</button>
+      </div>
+
+      <p class="auth-foot">
+        본 페이지는 데모 환경입니다. 입력하신 계정 정보는 저장·검증되지 않으며,
+        어떤 아이디/비밀번호를 입력해도 로그인 처리됩니다.
+      </p>
+    </section>
+  </div>
+</body>
+</html>

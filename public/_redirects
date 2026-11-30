@@ -1,0 +1,13 @@
+# ============================================================================
+#  Cloudflare Pages 重写规则
+#  🔴 契约 §2：/checkout 不得 301 → 构建时已同时产出
+#     dist/checkout.html 与 dist/checkout/index.html，两种形态都是 200
+#  🔴 契约 §2：路由不得清除 query（?utm_source=… 必须能带到结账页）
+#
+#  注意：/products/* 与 /order/* 由 functions/products|order/[[path]].js 处理，
+#        这里不要再写 rewrite，避免与 Functions 抢路由。
+# ============================================================================
+
+# 结账双形态兜底（200 rewrite，不是 301）
+/checkout        /checkout.html                200
+/checkout/       /checkout.html                200

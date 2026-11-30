@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>장바구니 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/layout.js"></script>
+  <script defer src="/assets/cart.js"></script>
+</head>
+<body data-page="cart">
+  <div class="skip-links"><a href="#main">본문 바로가기</a></div>
+  <div data-zp-header></div>
+  <div data-zp-drawer></div>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">홈</a><span class="sep">/</span><span class="cur">장바구니</span></nav>
+      <div class="page-head"><h1>장바구니</h1><span class="cnt">총 <b data-count>0</b>개</span></div>
+
+      <div class="cart-layout" data-layout>
+        <section class="cart-list">
+          <div class="h"><b>상품 정보</b><button class="btn btn-sm" type="button" data-clear>전체 삭제</button></div>
+          <div data-rows></div>
+        </section>
+
+        <aside class="cart-summary">
+          <h2>결제 금액</h2>
+          <div class="shipbar">
+            <div class="bar"><i data-shipbar style="width:0%"></i></div>
+            <div class="t" data-shitxt></div>
+          </div>
+          <div class="line"><span>상품 금액</span><b data-subtotal>0원</b></div>
+          <div class="line"><span>할인 금액</span><b data-saved style="color:#e42910">-0원</b></div>
+          <div class="line"><span>배송비</span><b data-ship>0원</b></div>
+          <div class="line total"><span>결제 예정 금액</span><b data-total>0원</b></div>
+          <button class="btn btn-primary btn-lg btn-block" type="button" data-checkout style="margin-top:14px">주문하기</button>
+          <button class="btn btn-block" type="button" onclick="location.href='/'" style="margin-top:8px">계속 쇼핑하기</button>
+        </aside>
+      </div>
+
+      <div data-empty style="display:none">
+        <div class="cart-empty">
+          <b>장바구니가 비어 있습니다</b>
+          <p style="color:#767676;font-size:13px;margin-bottom:16px">마음에 드는 상품을 담아보세요.</p>
+          <a class="btn btn-primary" href="/best">베스트 상품 보기</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-zp-footer id="footer"></div>
+  <div data-zp-mobilebar></div>
+</body>
+</html>

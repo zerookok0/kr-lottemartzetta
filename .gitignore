@@ -1,0 +1,21 @@
+# 依赖与产物
+node_modules/
+dist/
+.wrangler/
+.pages/
+
+# 抓取原件（体积大，不进库）
+raw/
+
+# 侦察与本地调试件
+_recon/
+.shots/
+.shots-profile/
+.probe-profile/
+.dbg*/
+preview/*.tmp
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log

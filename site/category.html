@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>카테고리 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/layout.js"></script>
+  <script defer src="/assets/category.js"></script>
+</head>
+<body data-page="category">
+  <div class="skip-links"><a href="#main">본문 바로가기</a></div>
+  <div data-zp-header></div>
+  <div data-zp-drawer></div>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" data-crumb aria-label="Breadcrumb"></nav>
+      <section class="cat-hero" data-cat-hero>
+        <div>
+          <div class="k">LOTTE MART ZETTA</div>
+          <h1 data-cat-name>카테고리</h1>
+          <p data-cat-desc>신선식품부터 생활용품까지 한 곳에서 만나보세요.</p>
+        </div>
+        <div class="thumb" data-cat-thumb></div>
+      </section>
+      <div class="cat-sub" data-cat-sub></div>
+
+      <div class="cat-body">
+        <aside class="filters" data-filters>
+          <div class="f-head"><b>필터</b><button type="button" data-filter-reset>초기화</button></div>
+          <div class="f-group" data-f-brand></div>
+          <div class="f-group" data-f-price></div>
+          <div class="f-group" data-f-rating></div>
+          <div class="f-group" data-f-ship>
+            <div class="f-title">배송</div>
+            <label><input type="checkbox" value="new" data-f-flag> 신상품만</label>
+            <label><input type="checkbox" value="promo" data-f-flag> 행사 상품만</label>
+          </div>
+        </aside>
+
+        <section>
+          <div class="toolbar">
+            <div class="count">총 <b data-count>0</b>개 상품</div>
+            <div class="sorts" data-sorts>
+              <button type="button" class="on" data-sort="recommend">추천순</button>
+              <button type="button" data-sort="price-asc">낮은 가격순</button>
+              <button type="button" data-sort="price-desc">높은 가격순</button>
+              <button type="button" data-sort="rating">높은 평점순</button>
+              <button type="button" data-sort="reviews">리뷰 많은순</button>
+            </div>
+          </div>
+          <ul class="zp-grid" data-grid></ul>
+          <div class="pager" data-pager></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div data-zp-footer id="footer"></div>
+  <div data-zp-mobilebar></div>
+</body>
+</html>

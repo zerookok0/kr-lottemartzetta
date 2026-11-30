@@ -1,0 +1,9 @@
+name = "lottemart-zetta-clone"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "dist"
+
+# Cloudflare Pages：
+#   Build command        npm run build
+#   Output directory     dist
+#   Node                 NODE_VERSION=22（见 .nvmrc）
+#   Functions            functions/（Pages 自动识别，无需额外配置）

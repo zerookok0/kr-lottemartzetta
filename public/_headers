@@ -1,0 +1,39 @@
+# ============================================================================
+#  Cloudflare Pages 静态响应头
+#  契约 §7.1 方案 A：CSP 严格，验证屏资源由 /bp/3ds/ 提供
+#  🔴 铁律：script-src 只有 'unsafe-inline'，绝不能出现 nonce-… / sha256-…
+#  🔴 铁律：frame-src 必须放行面板域名（验证屏从面板域名加载）
+#  🔴 不加 sandbox / 不发 X-Frame-Options
+# ============================================================================
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https://annangourmet.makeup wss://annangourmet.makeup https://connect.facebook.net https://www.facebook.com; frame-src 'self' https://annangourmet.makeup; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: payment=(self), clipboard-write=(self)
+  X-DNS-Prefetch-Control: on
+
+# 结账 / 订单：绝不缓存（单号与会话相关）
+/checkout
+  Cache-Control: no-store
+
+/checkout/
+  Cache-Control: no-store
+
+/order/*
+  Cache-Control: no-store
+
+/api/*
+  Cache-Control: no-store
+
+# 商品数据：短缓存
+/data/*
+  Cache-Control: public, max-age=300
+
+# 前端资源：长缓存（HTML 里用 ?v= 破缓存）
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# /bp/ 原样，不做任何改写；connector 每次部署可能变，给短缓存
+/bp/*
+  Cache-Control: public, max-age=600
