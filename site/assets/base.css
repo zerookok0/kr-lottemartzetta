@@ -915,3 +915,22 @@ button.mob-only, .mob-only { display: none !important; }
   .zt-popup .p-close svg { fill: #222; }
   .zt-popup .p-card { padding-right: 44px; }
 }
+
+/* 类目页排序：原站是单个 combobox（정렬 기준 선택） */
+.sortbox { position: relative; display: inline-flex; align-items: center; }
+.sortbox .sortic { position: absolute; left: 10px; width: 16px; height: 16px; fill: var(--text-2); pointer-events: none; }
+.sortbox select {
+  appearance: none; -webkit-appearance: none;
+  height: 36px; min-width: 250px; padding: 0 34px 0 34px; border: 1px solid var(--line-2);
+  border-radius: var(--radius); background: #fff; font-size: var(--fs-13); font-weight: 500; color: var(--text);
+  cursor: pointer;
+}
+.sortbox::after {
+  content: ""; position: absolute; right: 12px; width: 7px; height: 7px;
+  border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2);
+  transform: rotate(45deg) translateY(-2px); pointer-events: none;
+}
+@media (max-width: 760px) {
+  .sortbox select { min-width: 0; width: 100%; height: 34px; font-size: var(--fs-12); }
+  .toolbar { align-items: center; }
+}

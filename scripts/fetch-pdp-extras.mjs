@@ -52,12 +52,37 @@ try {
   }
 } catch (e) {}
 
+/* 增量：读取已有分片，已抓过的 sku 不再请求 */
+const existingRel = new Map();
+const existingRev = new Map();
+const relSrcDir = fs.existsSync(path.join(DATA, 'source', 'rel-raw')) ? path.join(DATA, 'source', 'rel-raw') : null;
+if (relSrcDir) {
+  for (const f of fs.readdirSync(relSrcDir)) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const o = JSON.parse(fs.readFileSync(path.join(relSrcDir, f), 'utf8'));
+      for (const k of Object.keys(o)) existingRel.set(k, o[k]);
+    } catch (e) {}
+  }
+}
+const revDir = path.join(DATA, 'rev');
+if (fs.existsSync(revDir)) {
+  for (const f of fs.readdirSync(revDir)) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const o = JSON.parse(fs.readFileSync(path.join(revDir, f), 'utf8'));
+      for (const k of Object.keys(o)) existingRev.set(k, o[k]);
+    } catch (e) {}
+  }
+}
 const list = [...targets.values()];
+const todo = list.filter((p) => !existingRev.has(p.sku) || !existingRel.has(p.sku));
+console.log('[extras] 已抓 %d，待抓 %d', list.length - todo.length, todo.length);
 console.log('[extras] 目标商品 %d 个（TOP %d + 首页板块）', list.length, TOP_N);
 
 /* ---- 3. 并发抓取 ---- */
-const rel = new Map();   // sku -> [sku...]
-const rev = new Map();   // sku -> { reviews, histogram, count }
+const rel = new Map(existingRel);   // sku -> [id...]
+const rev = new Map(existingRev);   // sku -> { reviews, histogram, count }
 let done = 0, errs = 0;
 
 async function get(url, tries = 3) {
@@ -101,7 +126,8 @@ async function worker(slice) {
     } catch (e) { errs++; }
 
     done++;
-    if (done % 50 === 0) console.log('  …%d/%d  rel=%d rev=%d err=%d', done, list.length, rel.size, rev.size, errs);
+    if (done % 100 === 0) { try { writeShards(rel, path.join('source', 'rel-raw')); writeShards(rev, 'rev'); } catch (e) {} }
+    if (done % 100 === 0) console.log('  …%d/%d  rel=%d rev=%d err=%d', done, todo.length, rel.size, rev.size, errs);
     await sleep(60);
   }
 }
@@ -121,7 +147,7 @@ function writeShards(map, dir, wrap) {
   return buckets.size;
 }
 
-const chunks = Array.from({ length: CONC }, (_, i) => list.filter((_, idx) => idx % CONC === i));
+const chunks = Array.from({ length: CONC }, (_, i) => todo.filter((_, idx) => idx % CONC === i));
 const t0 = Date.now();
 await Promise.all(chunks.map((c) => worker(c)));
 

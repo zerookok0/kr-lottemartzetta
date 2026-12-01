@@ -70,12 +70,21 @@
         <section>
           <div class="toolbar">
             <div class="count">총 <b data-count>0</b>개 상품</div>
-            <div class="sorts" data-sorts>
-              <button type="button" class="on" data-sort="recommend">추천순</button>
-              <button type="button" data-sort="price-asc">낮은 가격순</button>
-              <button type="button" data-sort="price-desc">높은 가격순</button>
-              <button type="button" data-sort="rating">높은 평점순</button>
-              <button type="button" data-sort="reviews">리뷰 많은순</button>
+            <!-- 原站是单个「정렬 기준」下拉（combobox），选项文案照抄 -->
+            <div class="sortbox">
+              <label class="sr-only" for="sortsel">정렬 기준 선택</label>
+              <svg class="sortic" aria-hidden="true"><use href="/assets/icons.svg#sort"></use></svg>
+              <select id="sortsel" data-sortsel aria-label="정렬 기준 선택">
+                <option value="recommend" selected>추천순 | 판매ㆍ정확도 종합 고려</option>
+                <option value="relevance">관련성</option>
+                <option value="price-asc">낮은 가격순</option>
+                <option value="price-desc">높은 가격순</option>
+                <option value="unit-asc">낮은 가격순 (단위당 가격)</option>
+                <option value="unit-desc">높은 가격순 (단위당 가격)</option>
+                <option value="rating">높은 별점순</option>
+                <option value="new">신상품순</option>
+                <option value="life">유효 기간: 긴 것 먼저</option>
+              </select>
             </div>
           </div>
           <ul class="zp-grid" data-grid></ul>

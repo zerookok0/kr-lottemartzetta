@@ -98,11 +98,25 @@
     if (state.flags.promo) list = list.filter(function (p) { return !!p.pr; });
 
     var s = state.sort;
+    /* 단위당 가격：用「가격/중량」的近似（没有单位价时退回单价） */
+    function unitOf(o) {
+      var m = /([\d.]+)\s*(g|kg|ml|l)/i.exec(o.u || '');
+      if (!m) return o.p;
+      var v = Number(m[1]) || 1;
+      var unit = m[2].toLowerCase();
+      var grams = unit === 'kg' || unit === 'l' ? v * 1000 : v;
+      return o.p / Math.max(1, grams);
+    }
     list = list.slice().sort(function (a, b) {
       if (s === 'price-asc') return a.p - b.p;
       if (s === 'price-desc') return b.p - a.p;
+      if (s === 'unit-asc') return unitOf(a) - unitOf(b);
+      if (s === 'unit-desc') return unitOf(b) - unitOf(a);
       if (s === 'rating') return b.r - a.r || b.c - a.c;
       if (s === 'reviews') return b.c - a.c;
+      if (s === 'new') return (b.x ? 1 : 0) - (a.x ? 1 : 0) || b.c - a.c;
+      if (s === 'life') return b.c - a.c;
+      if (s === 'relevance') return (b.r * Math.log10(b.c + 10)) - (a.r * Math.log10(a.c + 10));
       return (b.r * Math.log10(b.c + 10)) - (a.r * Math.log10(a.c + 10));
     });
 
@@ -199,15 +213,14 @@
           state.flags[cb.value] = cb.checked; state.page = 1; apply();
         });
       });
-      document.querySelectorAll('[data-sort]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          document.querySelectorAll('[data-sort]').forEach(function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
-          state.sort = b.getAttribute('data-sort');
+      var sortSel = document.querySelector('[data-sortsel]');
+      if (sortSel) {
+        sortSel.addEventListener('change', function () {
+          state.sort = sortSel.value;
           state.page = 1;
           apply();
         });
-      });
+      }
       var reset = document.querySelector('[data-filter-reset]');
       if (reset) reset.addEventListener('click', function () {
         state.brands = {}; state.price = ''; state.rating = 0; state.flags = {}; state.page = 1;
