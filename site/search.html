@@ -50,12 +50,16 @@
 
       <div class="toolbar">
         <div class="count">‘<b data-q-word></b>’ 검색 결과</div>
-        <div class="sorts" data-sorts>
-          <button type="button" class="on" data-sort="relevant">정확도순</button>
-          <button type="button" data-sort="price-asc">낮은 가격순</button>
-          <button type="button" data-sort="price-desc">높은 가격순</button>
-          <button type="button" data-sort="rating">높은 평점순</button>
-          <button type="button" data-sort="reviews">리뷰 많은순</button>
+        <div class="sortbox">
+          <label class="sr-only" for="sortsel">정렬 기준 선택</label>
+          <svg class="sortic" aria-hidden="true"><use href="/assets/icons.svg#sort"></use></svg>
+          <select id="sortsel" data-sortsel aria-label="정렬 기준 선택">
+            <option value="relevant" selected>정확도순</option>
+            <option value="price-asc">낮은 가격순</option>
+            <option value="price-desc">높은 가격순</option>
+            <option value="rating">높은 별점순</option>
+            <option value="reviews">리뷰 많은순</option>
+          </select>
         </div>
       </div>
 

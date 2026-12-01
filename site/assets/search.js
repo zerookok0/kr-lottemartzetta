@@ -127,12 +127,9 @@
       if (grid) grid.innerHTML = '<li style="grid-column:1/-1"><div class="empty"><b>검색 데이터를 불러오지 못했습니다</b>' + esc(String(e.message || e)) + '</div></li>';
     });
 
-    document.querySelector('[data-sorts]').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-sort]');
-      if (!b) return;
-      document.querySelectorAll('[data-sort]').forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on');
-      sort = b.getAttribute('data-sort');
+    var sortSel = document.querySelector('[data-sortsel]');
+    if (sortSel) sortSel.addEventListener('change', function () {
+      sort = sortSel.value;
       page = 1;
       apply();
     });
