@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>배송시간 예약 | 롯데마트 제타</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e42910">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+  (function(){
+    var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+           'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+           'sub1','sub2','sub3','sub4','sub5'];
+    function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+      var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+      if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+    function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+    function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+      try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+      document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+    var cur=load(),add=false;
+    var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+    try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+    try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+      for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+    if(add)save(cur);
+    window.__BP_UTM__=cur;
+  })();
+  </script>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/mobile.css">
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/pixel.js"></script>
+  <script defer src="/assets/layout.js"></script>
+  <script defer src="/assets/suggest.js"></script>
+  <script defer src="/assets/delivery.js"></script>
+</head>
+<body data-page="delivery">
+  <div class="skip-links"><a href="#main">본문 바로가기</a><a href="#footer">바닥글로 건너뛰기</a></div>
+  <div data-zp-header></div>
+  <div data-zp-drawer></div>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="/">홈</a><span class="sep"></span><span class="cur">배송시간 예약</span>
+      </nav>
+      <div class="page-head"><h1>배송시간 예약</h1><span class="cnt">원하는 시간에 받아보세요</span></div>
+
+      <!-- 수령 방법 -->
+      <section class="co-card">
+        <h2><span class="n">1</span> 수령 방법</h2>
+        <div class="method-list">
+          <label class="method on">
+            <input type="radio" name="sg" value="home" checked>
+            <span><span class="t">배송</span><br><span class="d">집 앞까지 새벽/낮 배송</span></span>
+            <span class="r">4만원 이상 무료</span>
+          </label>
+          <label class="method">
+            <input type="radio" name="sg" value="pickup">
+            <span><span class="t">매장 수령</span><br><span class="d">준비 완료 후 2시간 내 수령</span></span>
+            <span class="r">수령비 무료</span>
+          </label>
+        </div>
+        <div class="method-detail" data-storebox hidden>
+          <div class="field">
+            <label for="d-store">수령 매장</label>
+            <select id="d-store" name="store"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 예약 가능한 시간 -->
+      <section class="co-card">
+        <h2><span class="n">2</span> 배송시간 선택</h2>
+        <div class="slot-legend">
+          <span><i class="dot normal"></i>일반</span>
+          <span><i class="dot saver"></i>할인 슬롯</span>
+          <span><i class="dot full"></i>마감</span>
+        </div>
+        <div class="slot-days" data-days aria-label="날짜 선택"></div>
+        <div class="pdp-tabs" style="margin-top:12px">
+          <div class="tabs-head">
+            <button type="button" class="on" data-part="all">전체</button>
+            <button type="button" data-part="morning">오전</button>
+            <button type="button" data-part="afternoon">오후</button>
+            <button type="button" data-part="evening">저녁</button>
+          </div>
+        </div>
+        <div class="slot-grid" data-slots></div>
+        <div class="slot-note" data-slotnote>원하는 시간대를 선택해 주세요.</div>
+      </section>
+
+      <!-- 예약 요약 -->
+      <section class="co-card">
+        <h2><span class="n">3</span> 예약 정보</h2>
+        <div class="co-sum-line"><span>수령 방법</span><b data-sum-type>배송</b></div>
+        <div class="co-sum-line"><span>선택 시간</span><b data-sum-slot>미선택</b></div>
+        <div class="co-sum-line"><span>배송비</span><b data-sum-fee>4만원 이상 무료</b></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-primary" type="button" data-reserve style="flex:1;height:48px">예약하고 장보기</button>
+          <a class="btn" href="/cart" style="height:48px">장바구니</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div data-zp-footer id="footer"></div>
+  <div data-zp-mobilebar></div>
+</body>
+</html>

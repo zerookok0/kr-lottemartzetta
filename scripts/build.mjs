@@ -66,6 +66,17 @@ function main() {
   }
   log('预设列表页 /best /new /deals 已生成');
 
+  /* ---- 干净 URL 双形态：/foo 与 /foo/ 都 200（不 301）---- */
+  const dual = ['checkout', 'cart', 'login', 'register', 'account', 'order', 'search', 'product', 'category', 'delivery'];
+  for (const name of dual) {
+    const src = path.join(DIST, name + '.html');
+    if (!fs.existsSync(src)) continue;
+    const dir = path.join(DIST, name);
+    ensure(dir);
+    fs.copyFileSync(src, path.join(dir, 'index.html'));
+  }
+  log('干净 URL 双形态已生成（' + dual.length + ' 个）');
+
   /* ---- /checkout 双形态（契约 §2：不 301）---- */
   const coSrc = path.join(DIST, 'checkout.html');
   if (!fs.existsSync(coSrc)) { console.error('[build] 缺 site/checkout.html'); process.exit(1); }

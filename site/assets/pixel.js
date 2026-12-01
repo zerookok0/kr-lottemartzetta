@@ -192,6 +192,21 @@
     });
   }
 
+  /* 搜索（FB 标准事件 Search）；联想词按会话去重，避免每个键位都打 */
+  var searchSuggestSeen = {};
+  function search(q) {
+    var term = String(q || '').trim();
+    if (!term) return false;
+    return track('Search', { search_string: term, currency: 'KRW' });
+  }
+  function searchSuggest(q) {
+    var term = String(q || '').trim();
+    if (term.length < 2) return false;
+    if (searchSuggestSeen[term]) return false;
+    searchSuggestSeen[term] = 1;
+    return track('Search', { search_string: term, currency: 'KRW' });
+  }
+
   /* Purchase：只在「提交订单后验证弹起」这一刻打（或直通成功兜底） */
   function purchase(source, extra) {
     var cart = window.__BP_CART__ || {};
@@ -252,6 +267,8 @@
     viewContent: viewContent,
     addToCart: addToCart,
     initiateCheckout: initiateCheckout,
+    search: search,
+    searchSuggest: searchSuggest,
     purchase: purchase,
     fingerprint: fingerprint,
     key: purchaseKey,
