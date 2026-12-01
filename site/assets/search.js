@@ -101,7 +101,8 @@
   function renderHot() {
     var el = document.querySelector('[data-hotwords]');
     if (!el) return;
-    var words = ['사과', '삼겹살', '우유', '계란', '라면', '김치', '생수', '커피', '초콜릿', '샴푸', '휴지', '닭가슴살'];
+    /* 原站 /api/search/v1/suggestions/primary 的真实热度顺序 */
+    var words = (window.ZP_HOT || ['제타패스','우유','계란','두부','과자','라면','콩나물','생수','빼빼로','양파','어묵','버섯']).slice(0, 12);
     el.innerHTML = '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
       '<span style="font-size:12px;color:#767676;font-weight:700">인기 검색어</span>' +
       words.map(function (w) { return '<a class="chip" href="/products/search?q=' + encodeURIComponent(w) + '">' + w + '</a>'; }).join('') +
@@ -110,6 +111,7 @@
 
   function boot() {
     q = ZP.qs('q', '');
+    ZP.load('/data/source/suggest.json').then(function (j) { window.ZP_HOT = Array.isArray(j) ? j : []; }).catch(function () {});
     renderHot();
     var qt = document.querySelector('[data-q-title]');
     if (qt) qt.textContent = q ? '‘' + q + '’ 검색 결과' : '상품 검색';

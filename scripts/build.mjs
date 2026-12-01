@@ -20,13 +20,15 @@ const log = (...a) => console.log('[build]', ...a);
 const rmrf = (p) => fs.rmSync(p, { recursive: true, force: true });
 const ensure = (p) => fs.mkdirSync(p, { recursive: true });
 
-function copyDir(src, dest) {
+function copyDir(src, dest, skip, prefix) {
   if (!fs.existsSync(src)) return 0;
   let n = 0;
   ensure(dest);
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
     const s = path.join(src, e.name), d = path.join(dest, e.name);
-    if (e.isDirectory()) n += copyDir(s, d);
+    const rel = prefix ? prefix + '/' + e.name : e.name;
+    if (skip && skip(rel)) continue;
+    if (e.isDirectory()) n += copyDir(s, d, skip, rel);
     else { fs.copyFileSync(s, d); n++; }
   }
   return n;
@@ -38,7 +40,8 @@ function main() {
 
   const nSite = copyDir(path.join(ROOT, 'site'), DIST);
   const nPublic = copyDir(path.join(ROOT, 'public'), DIST);
-  const nData = copyDir(path.join(ROOT, 'data'), path.join(DIST, 'data'));
+  /* data/ 里只有构建输入（source/rel-raw）不进 dist */
+  const nData = copyDir(path.join(ROOT, 'data'), path.join(DIST, 'data'), (rel) => rel.startsWith('source/rel-raw'));
   log(`site → dist: ${nSite} · public → dist: ${nPublic} · data → dist/data: ${nData}`);
 
   /* ---- 类目页 ---- */

@@ -38,7 +38,7 @@ products.sort((a, b) => b.rcount - a.rcount);
 
 /* ---- 2. 目标集合：TOP_N + 首页板块商品 ---- */
 const targets = new Map();
-for (const p of products.slice(0, TOP_N)) targets.set(p.sku, p);
+for (const p of products) { if ((p.rcount || 0) > 0) targets.set(p.sku, p); }
 try {
   const home = JSON.parse(fs.readFileSync(path.join(DATA, 'home.json'), 'utf8'));
   const bySku = new Map(products.map((p) => [p.sku, p]));

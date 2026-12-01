@@ -7,6 +7,9 @@ dist/
 # 抓取原件（体积大，不进库）
 raw/
 
+# 相关商品原始 productId 清单（中间产物，parse 会重建成 data/rel）
+data/source/rel-raw/
+
 # 侦察与本地调试件
 _recon/
 .shots/

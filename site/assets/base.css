@@ -934,3 +934,43 @@ button.mob-only, .mob-only { display: none !important; }
   .sortbox select { min-width: 0; width: 100%; height: 34px; font-size: var(--fs-12); }
   .toolbar { align-items: center; }
 }
+/* =============================================================================
+ *  搜索联想面板
+ * ============================================================================= */
+.zp-suggest {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 80; display: none;
+  background: #fff; border: 1px solid var(--line-2); border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 12px 28px rgba(0,0,0,.14);
+  padding: 12px 14px 14px; max-height: 460px; overflow: auto;
+}
+.zp-suggest.on { display: block; }
+.zp-suggest .sg-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: var(--fs-12); color: var(--muted); font-weight: 600; margin-bottom: 8px;
+}
+.zp-suggest .sg-head:not(:first-child) { margin-top: 14px; }
+.zp-suggest .sg-clear { font-size: var(--fs-11); color: var(--muted-2); text-decoration: underline; }
+.zp-suggest .sg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.zp-suggest .sg-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px;
+  border-radius: var(--radius-pill); background: #f5f5f5; font-size: var(--fs-13); color: var(--text-2);
+}
+.zp-suggest .sg-chip:hover { background: #ececec; }
+.zp-suggest .sg-chip b { color: var(--primary); font-size: var(--fs-12); }
+.zp-suggest .sg-list { display: flex; flex-direction: column; }
+.zp-suggest .sg-list a {
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 4px;
+  font-size: var(--fs-14); color: var(--text); border-radius: 6px;
+}
+.zp-suggest .sg-list a:hover, .zp-suggest .sg-list a.sg-active { background: #f6f6f6; }
+.zp-suggest .sg-list svg { width: 16px; height: 16px; fill: var(--muted-2); flex: none; }
+.zp-suggest .sg-list a.sg-active { background: #f2f2f2; }
+.zp-suggest .sg-empty { font-size: var(--fs-13); color: var(--muted); padding: 10px 4px; }
+
+@media (max-width: 760px) {
+  .zt-header-m .m-search form { position: relative; }
+  .zt-header-m .zp-suggest {
+    position: fixed; left: 0; right: 0; top: 104px; border-radius: 0; border-left: 0; border-right: 0;
+    max-height: 60vh;
+  }
+}

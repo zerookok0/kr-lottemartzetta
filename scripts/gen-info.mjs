@@ -58,6 +58,7 @@ function page({ title, body, extraScript = '', pageName = 'info' }) {
   <script defer src="/assets/app.js"></script>
   <script defer src="/assets/pixel.js"></script>
   <script defer src="/assets/layout.js"></script>
+  <script defer src="/assets/suggest.js"></script>
   ${extraScript}
 </head>
 <body data-page="${pageName}">

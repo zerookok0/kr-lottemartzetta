@@ -48,7 +48,7 @@
     el.innerHTML = '<div class="zp-hero-main">' +
       tiles.map(function (t, i) {
         return '<a class="slide' + (i === 0 ? ' on' : '') + '" href="/deals" aria-label="' + esc(t.label || t.alt || '기획전') + '">' +
-          '<picture><source media="(max-width:760px)" srcset="' + esc(t.tl || t.pc) + '">' +
+          '<picture><source media="(max-width:760px)" srcset="' + esc(t.mo) + '">' +
           '<img src="' + esc(t.pc) + '" alt="' + esc(t.label) + '"' + (i ? ' loading="lazy"' : '') + '></picture></a>';
       }).join('') +
       '<div class="zp-hero-ctrl">' +
