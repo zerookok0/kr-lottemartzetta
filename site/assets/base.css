@@ -1022,3 +1022,55 @@ button.mob-only, .mob-only { display: none !important; }
   .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slot { min-height: 58px; }
 }
+/* =============================================================================
+ *  手机端触控可用性修正（最小点击区 ≥ 32px，正文 ≥ 12px）
+ * ============================================================================= */
+@media (max-width: 760px) {
+  /* hero 控制按钮：视觉不变，热区放大到 36 */
+  .zp-hero-ctrl { gap: 8px; bottom: 2px; }
+  .zp-hero-ctrl button {
+    width: 36px; height: 36px; margin: -10px 0; position: relative;
+  }
+  .zp-hero-ctrl button::after { content: ""; position: absolute; inset: 0; }
+  .zp-hero-dots button { position: relative; }
+  .zp-hero-dots button::after { content: ""; position: absolute; inset: -12px -6px; }
+
+  /* 促销弹窗关闭键：36×36 */
+  .zt-popup .p-close { width: 34px; height: 34px; right: 8px; top: 8px; }
+  .zt-popup .p-close svg { width: 15px; height: 15px; }
+
+  /* 页脚链接：行高放大，字号 12 */
+  .zt-footer li a { display: inline-block; min-height: 26px; line-height: 26px; font-size: 12px; }
+  .zt-footer .f-links a { display: inline-block; min-height: 26px; line-height: 26px; }
+  .zt-footer .f-info { font-size: 12px; line-height: 19px; }
+
+  /* 面包屑与次级链接：热区加高 */
+  .crumb a, .crumb .cur { display: inline-block; min-height: 26px; line-height: 26px; }
+  .section-head .more, .zp-sec-head .navs button { min-height: 32px; }
+
+  /* 商品卡名称：整块信息区可点，避免只有 21px 高的文字链接 */
+  .zp-hcard .info { position: relative; }
+  .zp-hcard .nm { min-height: 22px; padding: 2px 0; }
+
+  /* 购物车合计行、结账字段标签：保证可读 */
+  .cart-summary .line, .co-sum-line { font-size: 13px; padding: 8px 0; }
+  .field > label { font-size: 13.5px; }
+
+  /* 排序下拉：通高 40 */
+  .sortbox select { height: 40px; }
+}
+@media (max-width: 760px) {
+  /* 评价排序 tab / 认证页次级链接：热区 32 以上 */
+  .rv-tools .zp-tabs button, .pdp-tabs .tabs-head button { min-height: 32px; padding: 0 12px; }
+  .auth-links a, .auth-links span { display: inline-flex; align-items: center; min-height: 32px; }
+  .auth-links { font-size: 13px; }
+  .auth-foot { font-size: 12px; line-height: 20px; }
+  .rv-item .help { min-height: 22px; }
+  .zp-suggest .sg-chip { height: 34px; }
+  .zp-suggest .sg-list a { height: 44px; }
+  /* 상품 카드 가로 트랙：把整卡作为可点区域（图 + 名称都指向详情） */
+  .zp-hcard .nm { padding: 3px 0; }
+  .zp-hcard .buy { height: 40px; }
+  /* 최근 검색어 / 칩 */
+  .chip { height: 34px; }
+}
